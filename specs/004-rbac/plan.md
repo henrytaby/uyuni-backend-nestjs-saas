@@ -28,6 +28,9 @@ Implement granular Role-Based Access Control with module-scoped, action-granular
 
 **Constraints**: Permissions resolved from DB per-request (no JWT-embedded permissions, no cache). Express `@Req()` and `@Res()` typed as `any` (TS1272 workaround). Deny-by-default policy. Superadmin DELETE restricted for SOC2 compliance.
 
+**Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
+
+
 **Scale/Scope**: Hundreds of roles per tenant; thousands of concurrent authenticated users; ~7 modules × 4 actions = ~28 permission slots per role.
 
 **Guard Execution Order**: `ThrottlerGuard → JwtAuthGuard → TenantGuard → PermissionsGuard → PlatformAdminGuard`

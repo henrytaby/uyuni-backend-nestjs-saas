@@ -154,6 +154,12 @@ user, switch tenant context, verify data scope changes.
 - **LoginAttempt**: Tracks consecutive failures. Attributes: linked User,
   attempt_count, locked_until timestamp.
 
+
+
+### Non-Functional Requirements (Code Quality)
+
+- **NFR-001** _(constitution v1.3.1)_ : All TypeScript files MUST avoid "Relative Path Hell" by using path aliases (`@common`, `@infrastructure`, `@modules`, `@/*`) for cross-boundary imports. Furthermore, `.js` extensions MUST NOT be used in import statements.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes

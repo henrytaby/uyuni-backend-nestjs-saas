@@ -140,6 +140,19 @@ and readiness endpoints separately.
 - **Health Status**: Liveness (process running) and readiness (dependencies
   available) states with dependency detail (database connected: true/false).
 
+
+
+### Non-Functional Requirements (Code Quality)
+
+- **NFR-001** _(constitution v1.3.1)_ : All TypeScript files MUST avoid "Relative Path Hell" by using path aliases (`@common`, `@infrastructure`, `@modules`, `@/*`) for cross-boundary imports. Furthermore, `.js` extensions MUST NOT be used in import statements.
+
+#### Path Aliasing Strategy Implementation
+To enforce **NFR-001**, the foundation tooling is configured as follows:
+- **TypeScript (`tsconfig.json`)**: Configured with `paths` mapping `@common/*`, `@modules/*`, and `@infrastructure/*`.
+- **Production Build (`tsconfig.build.json` & `package.json`)**: Restricts compiler to `src/**/*` and uses `tsc-alias` post-build step to resolve aliases for standard Node.js execution.
+- **Linting (`eslint.config.mjs`)**: Enforces `no-restricted-imports` to mechanically block developers from using deep relative paths.
+- **Testing (`package.json` & `jest-e2e.json`)**: Configured with `moduleNameMapper` so Jest can resolve aliases natively.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes

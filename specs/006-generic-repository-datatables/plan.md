@@ -39,6 +39,9 @@ isolation, soft-delete enforcement, and audit column injection.
 
 **Constraints**: Max page size capped at 100; multi-column sort limited to 3 columns; all queries must run within tenant-scoped interactive transactions
 
+**Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
+
+
 **Scale/Scope**: Up to 100K records per table, up to 50 entities per tenant
 
 ## Constitution Check

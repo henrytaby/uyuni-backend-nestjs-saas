@@ -35,6 +35,9 @@ nestjs-pino, pino, zod
 
 **Constraints**: No `any` type; fail-fast on missing env vars; structured JSON logs only; OIDC/JWT out of scope
 
+**Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
+
+
 **Scale/Scope**: Single service instance initially; designed for horizontal scale behind Nginx
 
 ## Constitution Check

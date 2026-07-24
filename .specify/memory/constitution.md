@@ -198,6 +198,12 @@ uyuni-backend/
 └── package.json
 ```
 
+### Code Quality & Import Strategy
+
+- **Absolute Path Aliasing**: The project MUST use path aliases (`@common`, `@modules`, `@infrastructure`) for imports crossing major module boundaries. "Relative Path Hell" (e.g., `../../../common/`) is strictly prohibited to maintain structural cohesion and prevent circular dependency confusion.
+- Local sibling imports within the same domain MAY use relative paths (`../`).
+- **File Extensions**: TypeScript imports MUST NOT use explicit file extensions (e.g., `.js`), aligning with the standard NestJS compilation ecosystem.
+
 ### Multi-Repo Contract Enforcement
 
 Backend and Frontend live in separate GitHub repositories. The OpenAPI spec

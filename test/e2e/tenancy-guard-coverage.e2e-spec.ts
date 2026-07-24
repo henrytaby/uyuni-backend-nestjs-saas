@@ -5,9 +5,9 @@ import helmet from 'helmet';
 import type { Express } from 'express';
 import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
-import { AppModule } from '../../src/app.module';
-import { GlobalExceptionFilter } from '../../src/common/filters/global-exception.filter';
-import { TenantGuard } from '../../src/common/guards/tenant.guard';
+import { AppModule } from '@/app.module';
+import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter';
+import { TenantGuard } from '@/common/guards/tenant.guard';
 
 describe('Tenancy guard-coverage e2e (SC-002)', () => {
   let app: INestApplication;

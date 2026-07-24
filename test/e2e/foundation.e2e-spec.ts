@@ -12,8 +12,8 @@ import type { Server } from 'node:http';
 import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { AppModule } from '../../src/app.module';
-import { GlobalExceptionFilter } from '../../src/common/filters/global-exception.filter';
+import { AppModule } from '@/app.module';
+import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter';
 import { ThrottlerGuard } from '@nestjs/throttler';
 
 import {

@@ -28,6 +28,9 @@ Implement email-based authentication using `@nestjs/jwt` and Passport. Delivery 
 
 **Constraints**: No usernames (email-only identity); refresh token rotation mandatory with HttpOnly delivery; reuse detection invalidates the session family; lockout after 5 attempts for 15 min; no info leakage. *Implementation Constraint:* Express `@Req()` and `@Res()` objects must be typed as `any` in controllers to avoid severe `TS1272` Swagger metadata reflection errors in the build environment.
 
+**Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
+
+
 **Scale/Scope**: Thousands of concurrent authenticated users; short-lived access tokens minimize revocation surface.
 
 ## Constitution Check

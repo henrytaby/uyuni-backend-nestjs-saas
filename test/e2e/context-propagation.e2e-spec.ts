@@ -5,16 +5,16 @@ import helmet from 'helmet';
 import type { Express } from 'express';
 import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
-import { AppModule } from '../../src/app.module';
-import { GlobalExceptionFilter } from '../../src/common/filters/global-exception.filter';
-import { TENANT_CONTEXT_SOURCE } from '../../src/common/context/tenant-context-source';
+import { AppModule } from '@/app.module';
+import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter';
+import { TENANT_CONTEXT_SOURCE } from '@/common/context/tenant-context-source';
 import { testTenantContextSource } from './test-tenant-context-source';
 import {
   setupTestDb,
   teardownTestDb,
   type TestDb,
 } from './test-container.helper';
-import { TenantContextService } from '../../src/common/context/tenant-context';
+import { TenantContextService } from '@/common/context/tenant-context';
 
 describe('Context propagation e2e (US3)', () => {
   let app: INestApplication;

@@ -6,11 +6,11 @@ import type { Express } from 'express';
 import type { Server } from 'node:http';
 import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
-import { AppModule } from '../../src/app.module';
-import { GlobalExceptionFilter } from '../../src/common/filters/global-exception.filter';
-import { PrismaService } from '../../src/infrastructure/prisma/prisma.service';
+import { AppModule } from '@/app.module';
+import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { TENANT_CONTEXT_SOURCE } from '../../src/common/context/tenant-context-source';
+import { TENANT_CONTEXT_SOURCE } from '@/common/context/tenant-context-source';
 import { testTenantContextSource } from './test-tenant-context-source';
 import {
   setupTestDb,

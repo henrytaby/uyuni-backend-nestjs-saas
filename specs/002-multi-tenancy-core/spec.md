@@ -168,6 +168,10 @@ automatically includes the tenant_id without explicit code.
   SHOULD support an `Idempotency-Key` header to safely retry
   network-failed requests without side-effect duplication.
 
+### Non-Functional Requirements (Code Quality)
+
+- **NFR-001** _(constitution v1.3.1)_ : All TypeScript files MUST avoid "Relative Path Hell" by using path aliases (`@common`, `@infrastructure`, `@modules`, `@/*`) for cross-boundary imports. Furthermore, `.js` extensions MUST NOT be used in import statements.
+
 ### Key Entities
 
 - **Plan**: Subscription tier definition. Attributes: name, quantitative

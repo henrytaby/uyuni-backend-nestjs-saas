@@ -133,6 +133,12 @@ A tenant admin can create custom roles specific to their organization, define gr
 - **Permission**: Granular access rule linked to a Role. Attributes: module name, action (CREATE/READ/UPDATE/DELETE), scope (`ANY` or `OWN`).
 - **RoleAssignment**: Maps a User to a Role within a specific Tenant context.
 
+
+
+### Non-Functional Requirements (Code Quality)
+
+- **NFR-001** _(constitution v1.3.1)_ : All TypeScript files MUST avoid "Relative Path Hell" by using path aliases (`@common`, `@infrastructure`, `@modules`, `@/*`) for cross-boundary imports. Furthermore, `.js` extensions MUST NOT be used in import statements.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes

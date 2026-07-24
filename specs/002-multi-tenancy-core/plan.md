@@ -38,7 +38,9 @@ list queries on 10k+ records < 500ms
 
 **Constraints**: No manual tenant filtering; RLS on all tenant-scoped
 tables; TenantGuard on all domain endpoints; 404 (not 403) on cross-tenant
-access to prevent info leakage
+access to prevent info leakage.
+
+**Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
 
 **Scale/Scope**: Multiple tenants per DB; 100k+ records/tenant; horizontally
 scalable via per-request AsyncLocalStorage

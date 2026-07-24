@@ -14,7 +14,7 @@ export class SampleDto {
   name!: string;
 }
 
-import { Public } from '../../src/common/decorators/public.decorator';
+import { Public } from '@/common/decorators/public.decorator';
 
 @ApiTags('test-validation')
 @Public()

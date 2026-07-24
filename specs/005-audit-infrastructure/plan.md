@@ -28,6 +28,9 @@ Implement an immutable audit trail capturing tenant-scoped Access Logs and Chang
 
 **Constraints**: Audit write failures MUST NOT block business operations (NFR-002); CDC records are append-only (FR-004/FR-012)
 
+**Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
+
+
 **Scale/Scope**: ~100-500 access log entries/min, ~10-50 CDC entries/min at moderate load
 
 ## Constitution Check
