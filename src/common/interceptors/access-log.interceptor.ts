@@ -20,13 +20,13 @@ export class AccessLogInterceptor implements NestInterceptor {
 
   intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
     const ctx = context.switchToHttp();
-    const req = ctx.getRequest();
-    const res = ctx.getResponse();
+    const req = ctx.getRequest<import('express').Request>();
+    const res = ctx.getResponse<import('express').Response>();
 
     const startMs = Date.now();
     const method = req.method;
     const route = req.url;
-    const ip = req.ip;
+    const ip = req.ip || 'unknown';
     const userAgent = req.headers['user-agent'] || null;
 
     res.on('finish', () => {

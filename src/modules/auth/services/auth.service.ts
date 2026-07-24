@@ -48,8 +48,7 @@ export class AuthService {
     await this.lockoutService.resetFailedAttempts(user.id);
 
     const activeMemberships =
-      user.memberships?.filter((m: any) => m.isActive && m.tenant.isActive) ||
-      [];
+      user.memberships?.filter((m) => m.isActive && m.tenant.isActive) || [];
     let initialTenantId: string | undefined;
     let initialRoles: string[] = [];
 
@@ -66,7 +65,7 @@ export class AuthService {
       user.isPlatformAdmin,
     );
 
-    const tenantsInfo = activeMemberships.map((m: any) => ({
+    const tenantsInfo = activeMemberships.map((m) => ({
       tenantId: m.tenant.id,
       name: m.tenant.name,
       role: m.role,
