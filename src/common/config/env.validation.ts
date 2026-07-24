@@ -25,7 +25,7 @@ const envSchema = z.object({
     .positive()
     .optional()
     .nullable()
-    .default(null),
+    .default(90),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

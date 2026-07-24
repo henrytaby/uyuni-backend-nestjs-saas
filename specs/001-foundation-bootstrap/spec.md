@@ -148,9 +148,9 @@ and readiness endpoints separately.
 
 #### Path Aliasing Strategy Implementation
 To enforce **NFR-001**, the foundation tooling is configured as follows:
-- **TypeScript (`tsconfig.json`)**: Configured with `paths` mapping `@common/*`, `@modules/*`, and `@infrastructure/*`.
+- **TypeScript (`tsconfig.json`)**: Configured with `paths` mapping `@common/*`, `@modules/*`, `@infrastructure/*`, and `@/*`.
 - **Production Build (`tsconfig.build.json` & `package.json`)**: Restricts compiler to `src/**/*` and uses `tsc-alias` post-build step to resolve aliases for standard Node.js execution.
-- **Linting (`eslint.config.mjs`)**: Enforces `no-restricted-imports` to mechanically block developers from using deep relative paths.
+- **Linting (`eslint.config.mjs`)**: Enforces `no-restricted-imports` to mechanically block developers from using deep relative cross-boundary paths, while permitting local sibling relative paths. It also explicitly blocks the use of `.js` file extensions in imports.
 - **Testing (`package.json` & `jest-e2e.json`)**: Configured with `moduleNameMapper` so Jest can resolve aliases natively.
 
 ## Success Criteria *(mandatory)*

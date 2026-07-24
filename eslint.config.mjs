@@ -41,6 +41,10 @@ export default tseslint.config(
               group: ['*../common/*', '*../modules/*', '*../infrastructure/*'],
               message: '🚨 Relative Path Hell detected. Please use path aliases (@common, @modules, @infrastructure).',
             },
+            {
+              group: ['*.js'],
+              message: '🚨 TypeScript imports MUST NOT use .js extensions in this NestJS architecture.',
+            },
           ],
         },
       ],
