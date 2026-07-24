@@ -1,1 +1,27 @@
-{"moduleFileExtensions":["js","json","ts"],"rootDir":".","testEnvironment":"node","testRegex":".e2e-spec.ts$","setupFiles":["<rootDir>/setup-e2e.ts"],"transform":{"^.+\\.(t|j)s$":["ts-jest",{"tsconfig":"tsconfig.json"}]},"moduleNameMapper":{"^(\\.{1,2}/.*)\\.js$":"$1"}}
+{
+  "moduleFileExtensions": [
+    "js",
+    "json",
+    "ts"
+  ],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "setupFiles": [
+    "<rootDir>/setup-e2e.ts"
+  ],
+  "transform": {
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "tsconfig": "tsconfig.json"
+      }
+    ]
+  },
+  "moduleNameMapper": {
+    "^@common/(.*)$": "<rootDir>/../src/common/$1",
+    "^@infrastructure/(.*)$": "<rootDir>/../src/infrastructure/$1",
+    "^@modules/(.*)$": "<rootDir>/../src/modules/$1",
+    "^@/(.*)$": "<rootDir>/../src/$1"
+  }
+}

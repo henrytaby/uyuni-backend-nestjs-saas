@@ -17,7 +17,7 @@ import {
   ApiBearerAuth,
 } from '@nestjs/swagger';
 import { TenantUsersService } from '../services/tenant-users.service';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator';
+import { RequirePermissions } from '@common/decorators/require-permissions.decorator';
 import { PermissionAction } from '@prisma/client';
 import {
   CreateTenantUserDto,

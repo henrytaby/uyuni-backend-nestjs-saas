@@ -7,7 +7,7 @@ import {
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { PrismaHealthIndicator } from './indicators/prisma-health.indicator';
-import { Public } from '../../common/decorators/public.decorator';
+import { Public } from '@common/decorators/public.decorator';
 
 interface ReadinessResponse extends Partial<HealthCheckResult> {
   timestamp: string;

@@ -8,10 +8,10 @@ import {
 import { PermissionAction } from '@prisma/client';
 import { ChangeRecordService } from '../services/change-record.service';
 import { ChangeRecordQueryDto } from '../dto/change-record-query.dto';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator';
-import { TenantContextService } from '../../../common/context/tenant-context';
-import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
-import { PermissionsGuard } from '../../../common/guards/permissions.guard';
+import { RequirePermissions } from '@common/decorators/require-permissions.decorator';
+import { TenantContextService } from '@common/context/tenant-context';
+import { JwtAuthGuard } from '@common/guards/jwt-auth.guard';
+import { PermissionsGuard } from '@common/guards/permissions.guard';
 
 @ApiTags('Audit')
 @ApiBearerAuth()

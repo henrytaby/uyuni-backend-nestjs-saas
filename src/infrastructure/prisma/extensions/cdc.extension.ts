@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call, no-useless-catch */
 import { Prisma } from '@prisma/client';
 import { Logger } from '@nestjs/common';
-import { TenantContextService } from '../../../common/context/tenant-context';
-import { redactSensitiveFields } from '../../../common/utils/redact-sensitive-fields';
+import { TenantContextService } from '@common/context/tenant-context';
+import { redactSensitiveFields } from '@common/utils/redact-sensitive-fields';
 import { AsyncLocalStorage } from 'node:async_hooks';
 
 const insideCdcTx = new AsyncLocalStorage<boolean>();

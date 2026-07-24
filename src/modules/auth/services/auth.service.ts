@@ -3,7 +3,7 @@ import {
   UnauthorizedException,
   ForbiddenException,
 } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TokenService } from './token.service';
 import { LockoutService } from './lockout.service';
 import { LoginDto } from '../dto/login.dto';

@@ -6,7 +6,7 @@ import cookieParser from 'cookie-parser';
 import type { Express, Request, Response } from 'express';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from './app.module';
-import { GlobalExceptionFilter } from './common/filters/global-exception.filter';
+import { GlobalExceptionFilter } from '@common/filters/global-exception.filter';
 
 async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');

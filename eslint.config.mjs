@@ -33,6 +33,17 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-member-access': 'warn',
       '@typescript-eslint/no-unsafe-call': 'warn',
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['*../common/*', '*../modules/*', '*../infrastructure/*'],
+              message: '🚨 Relative Path Hell detected. Please use path aliases (@common, @modules, @infrastructure).',
+            },
+          ],
+        },
+      ],
     },
   },
   {

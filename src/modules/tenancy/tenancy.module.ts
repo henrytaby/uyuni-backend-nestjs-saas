@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { TenantContextModule } from '../../common/context/tenant-context.module';
-import { PrismaModule } from '../../infrastructure/prisma/prisma.module';
+import { TenantContextModule } from '@common/context/tenant-context.module';
+import { PrismaModule } from '@infrastructure/prisma/prisma.module';
 import { PlansController } from './controllers/plans.controller';
 import { TenantsController } from './controllers/tenants.controller';
 import { UsersController } from './controllers/users.controller';

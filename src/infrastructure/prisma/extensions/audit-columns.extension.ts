@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call */
 import { Prisma } from '@prisma/client';
-import { TenantContextService } from '../../../common/context/tenant-context';
-import { convertToSoftDelete } from '../../../common/utils/soft-delete';
+import { TenantContextService } from '@common/context/tenant-context';
+import { convertToSoftDelete } from '@common/utils/soft-delete';
 
 export function auditColumnsExtension(
   tenantContextService: TenantContextService,

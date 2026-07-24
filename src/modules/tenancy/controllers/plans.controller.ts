@@ -22,8 +22,8 @@ import {
   UpdatePlanDto,
   DataTableRequestDto,
 } from '../dto/plan.dto';
-import { RequirePlatformAdmin } from '../../../common/decorators/require-platform-admin.decorator';
-import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator';
+import { RequirePlatformAdmin } from '@common/decorators/require-platform-admin.decorator';
+import { BypassTenant } from '@common/decorators/bypass-tenant.decorator';
 
 @ApiTags('plans')
 @ApiBearerAuth('bearer')

@@ -10,7 +10,7 @@ import {
   REQUIRE_PERMISSIONS_KEY,
   RequiredPermission,
 } from '../decorators/require-permissions.decorator';
-import { PermissionResolverService } from '../../modules/rbac/services/permission-resolver.service';
+import { PermissionResolverService } from '@modules/rbac/services/permission-resolver.service';
 import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
 
 @Injectable()

@@ -1,6 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { PrismaService } from './prisma.service';
-import { TenantContextModule } from '../../common/context/tenant-context.module';
+import { TenantContextModule } from '@common/context/tenant-context.module';
 import {
   TENANT_SCOPED_MODELS,
   DEFAULT_TENANT_SCOPED_MODELS,

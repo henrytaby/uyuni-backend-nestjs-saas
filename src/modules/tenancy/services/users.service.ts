@@ -4,8 +4,8 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import * as bcryptjs from 'bcryptjs';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
-import { TenantContextService } from '../../../common/context/tenant-context';
+import { PrismaService } from '@infrastructure/prisma/prisma.service';
+import { TenantContextService } from '@common/context/tenant-context';
 import { CreateUserDto, UpdateUserDto } from '../dto/user.dto';
 
 const USER_PUBLIC_SELECT = {

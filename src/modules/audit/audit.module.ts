@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common';
-import { PrismaModule } from '../../infrastructure/prisma/prisma.module';
+import { PrismaModule } from '@infrastructure/prisma/prisma.module';
 import { RbacModule } from '../rbac/rbac.module';
 import { AccessLogService } from './services/access-log.service';
 import { ChangeRecordService } from './services/change-record.service';

@@ -18,9 +18,9 @@ import { PermissionResolverService } from '../services/permission-resolver.servi
 import { RbacService } from '../services/rbac.service';
 import { CreateRoleDto, UpdateRoleDto } from '../dto/role.dto';
 import { RoleAssignmentDto } from '../dto/role-assignment.dto';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator';
+import { RequirePermissions } from '@common/decorators/require-permissions.decorator';
 import { PermissionAction } from '@prisma/client';
-import type { AuthenticatedRequest } from '../../../common/interfaces/authenticated-request.interface';
+import type { AuthenticatedRequest } from '@common/interfaces/authenticated-request.interface';
 
 @ApiTags('RBAC')
 @ApiBearerAuth()
