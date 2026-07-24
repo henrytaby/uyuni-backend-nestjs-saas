@@ -9,7 +9,7 @@ import {
   TestDb,
 } from '../e2e/test-container.helper';
 import cookieParser from 'cookie-parser';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
 
 describe('AccessLogInterceptor (e2e)', () => {

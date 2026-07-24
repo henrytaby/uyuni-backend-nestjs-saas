@@ -7,7 +7,7 @@ import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TokenService } from './token.service';
 import { LockoutService } from './lockout.service';
 import { LoginDto } from '../dto/login.dto';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 @Injectable()
 export class AuthService {
