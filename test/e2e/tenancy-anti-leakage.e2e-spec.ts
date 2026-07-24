@@ -12,9 +12,9 @@ import { PrismaService } from '../../src/infrastructure/prisma/prisma.service';
 
 import { setupTestDb, teardownTestDb, TestDb } from './test-container.helper';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { TENANT_CONTEXT_SOURCE } from '../../src/common/context/tenant-context-source.js';
-import { testTenantContextSource } from './test-tenant-context-source.js';
-import { TenantContextService } from '../../src/common/context/tenant-context.js';
+import { TENANT_CONTEXT_SOURCE } from '../../src/common/context/tenant-context-source';
+import { testTenantContextSource } from './test-tenant-context-source';
+import { TenantContextService } from '../../src/common/context/tenant-context';
 
 describe('Tenancy anti-leakage e2e (US1 - FR-009/SC-001 CI gate)', () => {
   let app: INestApplication;

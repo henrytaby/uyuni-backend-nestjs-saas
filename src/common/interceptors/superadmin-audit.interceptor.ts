@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
-import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface.js';
+import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
 
 @Injectable()
 export class SuperadminAuditInterceptor implements NestInterceptor {

@@ -9,9 +9,9 @@ import { Reflector } from '@nestjs/core';
 import {
   REQUIRE_PERMISSIONS_KEY,
   RequiredPermission,
-} from '../decorators/require-permissions.decorator.js';
-import { PermissionResolverService } from '../../modules/rbac/services/permission-resolver.service.js';
-import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface.js';
+} from '../decorators/require-permissions.decorator';
+import { PermissionResolverService } from '../../modules/rbac/services/permission-resolver.service';
+import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {

@@ -5,8 +5,8 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { TenantContextService } from '../context/tenant-context.js';
-import { REQUIRE_PLATFORM_ADMIN_KEY } from '../decorators/require-platform-admin.decorator.js';
+import { TenantContextService } from '../context/tenant-context';
+import { REQUIRE_PLATFORM_ADMIN_KEY } from '../decorators/require-platform-admin.decorator';
 
 /**
  * Enforces the platform-admin RBAC contract on CUD endpoints for

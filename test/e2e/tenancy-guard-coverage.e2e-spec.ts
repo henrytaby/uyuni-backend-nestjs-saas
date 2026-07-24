@@ -7,7 +7,7 @@ import request from 'supertest';
 import { ConfigService } from '@nestjs/config';
 import { AppModule } from '../../src/app.module';
 import { GlobalExceptionFilter } from '../../src/common/filters/global-exception.filter';
-import { TenantGuard } from '../../src/common/guards/tenant.guard.js';
+import { TenantGuard } from '../../src/common/guards/tenant.guard';
 
 describe('Tenancy guard-coverage e2e (SC-002)', () => {
   let app: INestApplication;

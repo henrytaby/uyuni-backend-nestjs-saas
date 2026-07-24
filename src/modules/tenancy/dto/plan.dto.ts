@@ -11,7 +11,7 @@ import {
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
-import { MODULE_ACCESS } from './constants.js';
+import { MODULE_ACCESS } from './constants';
 
 export class CreatePlanDto {
   @ApiProperty({ description: 'Plan name (1-50 chars)' })

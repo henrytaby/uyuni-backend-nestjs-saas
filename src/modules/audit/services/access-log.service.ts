@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
-import { AccessLogQueryDto } from '../dto/access-log-query.dto.js';
-import { CursorPaginatedResponse } from '../dto/cursor-pagination.dto.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { AccessLogQueryDto } from '../dto/access-log-query.dto';
+import { CursorPaginatedResponse } from '../dto/cursor-pagination.dto';
 
 @Injectable()
 export class AccessLogService {

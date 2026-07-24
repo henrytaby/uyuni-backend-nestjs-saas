@@ -16,12 +16,12 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { AuthService } from '../services/auth.service.js';
-import { LoginDto } from '../dto/login.dto.js';
-import { TenantContextDto } from '../dto/tenant-context.dto.js';
-import { Public } from '../../../common/decorators/public.decorator.js';
-import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator.js';
-import type { AuthenticatedRequest } from '../../../common/interfaces/authenticated-request.interface.js';
+import { AuthService } from '../services/auth.service';
+import { LoginDto } from '../dto/login.dto';
+import { TenantContextDto } from '../dto/tenant-context.dto';
+import { Public } from '../../../common/decorators/public.decorator';
+import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator';
+import type { AuthenticatedRequest } from '../../../common/interfaces/authenticated-request.interface';
 import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
 
 @ApiTags('Authentication')

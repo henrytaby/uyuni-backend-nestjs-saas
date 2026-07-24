@@ -1,9 +1,9 @@
 import { Global, Module } from '@nestjs/common';
-import { TenantContextService } from './tenant-context.js';
+import { TenantContextService } from './tenant-context';
 import {
   TENANT_CONTEXT_SOURCE,
   defaultTenantContextSource,
-} from './tenant-context-source.js';
+} from './tenant-context-source';
 
 @Global()
 @Module({

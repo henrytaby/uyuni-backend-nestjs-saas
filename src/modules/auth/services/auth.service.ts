@@ -3,10 +3,10 @@ import {
   UnauthorizedException,
   ForbiddenException,
 } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
-import { TokenService } from './token.service.js';
-import { LockoutService } from './lockout.service.js';
-import { LoginDto } from '../dto/login.dto.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { TokenService } from './token.service';
+import { LockoutService } from './lockout.service';
+import { LoginDto } from '../dto/login.dto';
 import * as bcrypt from 'bcrypt';
 
 @Injectable()

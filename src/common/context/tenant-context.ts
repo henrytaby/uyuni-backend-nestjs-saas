@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { requestContextStorage } from '../interceptors/request-context.interceptor.js';
+import { requestContextStorage } from '../interceptors/request-context.interceptor';
 
 export interface TenantContext {
   tenantId: string | null;

@@ -14,13 +14,13 @@ import {
   ApiOperation,
   ApiResponse,
 } from '@nestjs/swagger';
-import { PermissionResolverService } from '../services/permission-resolver.service.js';
-import { RbacService } from '../services/rbac.service.js';
-import { CreateRoleDto, UpdateRoleDto } from '../dto/role.dto.js';
-import { RoleAssignmentDto } from '../dto/role-assignment.dto.js';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator.js';
+import { PermissionResolverService } from '../services/permission-resolver.service';
+import { RbacService } from '../services/rbac.service';
+import { CreateRoleDto, UpdateRoleDto } from '../dto/role.dto';
+import { RoleAssignmentDto } from '../dto/role-assignment.dto';
+import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator';
 import { PermissionAction } from '@prisma/client';
-import type { AuthenticatedRequest } from '../../../common/interfaces/authenticated-request.interface.js';
+import type { AuthenticatedRequest } from '../../../common/interfaces/authenticated-request.interface';
 
 @ApiTags('RBAC')
 @ApiBearerAuth()

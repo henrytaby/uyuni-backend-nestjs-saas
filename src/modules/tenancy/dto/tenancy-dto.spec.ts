@@ -1,8 +1,8 @@
-import { CreatePlanDto } from './plan.dto.js';
-import { CreateTenantDto } from './tenant.dto.js';
-import { CreateUserDto } from './user.dto.js';
-import { CreateTenantUserDto } from './tenant-user.dto.js';
-import { MODULE_ACCESS, TENANT_ROLES } from './constants.js';
+import { CreatePlanDto } from './plan.dto';
+import { CreateTenantDto } from './tenant.dto';
+import { CreateUserDto } from './user.dto';
+import { CreateTenantUserDto } from './tenant-user.dto';
+import { MODULE_ACCESS, TENANT_ROLES } from './constants';
 import { validate } from 'class-validator';
 import { plainToInstance } from 'class-transformer';
 

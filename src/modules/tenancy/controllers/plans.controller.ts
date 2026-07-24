@@ -16,14 +16,14 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { PlansService } from '../services/plans.service.js';
+import { PlansService } from '../services/plans.service';
 import {
   CreatePlanDto,
   UpdatePlanDto,
   DataTableRequestDto,
-} from '../dto/plan.dto.js';
-import { RequirePlatformAdmin } from '../../../common/decorators/require-platform-admin.decorator.js';
-import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator.js';
+} from '../dto/plan.dto';
+import { RequirePlatformAdmin } from '../../../common/decorators/require-platform-admin.decorator';
+import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator';
 
 @ApiTags('plans')
 @ApiBearerAuth('bearer')

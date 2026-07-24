@@ -1,4 +1,4 @@
-import { SENSITIVE_FIELDS } from '../constants/sensitive-fields.js';
+import { SENSITIVE_FIELDS } from '../constants/sensitive-fields';
 
 export function redactSensitiveFields(
   modelName: string,

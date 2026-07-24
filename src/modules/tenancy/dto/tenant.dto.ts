@@ -7,7 +7,7 @@ import {
   Matches,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { DataTableRequestDto } from './plan.dto.js';
+import { DataTableRequestDto } from './plan.dto';
 
 export class CreateTenantDto {
   @ApiProperty({ description: 'Tenant name (1-100 chars)' })

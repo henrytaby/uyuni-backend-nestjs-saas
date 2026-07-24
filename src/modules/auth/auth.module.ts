@@ -2,12 +2,12 @@ import { Module } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { JwtStrategy } from './strategies/jwt.strategy';
 
-import { TokenService } from './services/token.service.js';
-import { LockoutService } from './services/lockout.service.js';
-import { AuthService } from './services/auth.service.js';
-import { AuthController } from './controllers/auth.controller.js';
+import { TokenService } from './services/token.service';
+import { LockoutService } from './services/lockout.service';
+import { AuthService } from './services/auth.service';
+import { AuthController } from './controllers/auth.controller';
 
 @Module({
   imports: [

@@ -1,4 +1,4 @@
-import { MODULE_ACCESS, type ModuleName } from './constants.js';
+import { MODULE_ACCESS, type ModuleName } from './constants';
 
 export function validateModuleAccess(names: string[]): {
   valid: boolean;

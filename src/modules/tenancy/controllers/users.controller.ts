@@ -16,11 +16,11 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { UsersService } from '../services/users.service.js';
-import { CreateUserDto, UpdateUserDto, UserQueryDto } from '../dto/user.dto.js';
+import { UsersService } from '../services/users.service';
+import { CreateUserDto, UpdateUserDto, UserQueryDto } from '../dto/user.dto';
 
-import { RequirePlatformAdmin } from '../../../common/decorators/require-platform-admin.decorator.js';
-import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator.js';
+import { RequirePlatformAdmin } from '../../../common/decorators/require-platform-admin.decorator';
+import { BypassTenant } from '../../../common/decorators/bypass-tenant.decorator';
 
 @ApiTags('users')
 @ApiBearerAuth('bearer')

@@ -1,13 +1,13 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import request from 'supertest';
-import { AppModule } from '../../src/app.module.js';
+import { AppModule } from '../../src/app.module';
 import {
   setupTestDb,
   teardownTestDb,
   cleanTestDb,
   TestDb,
-} from './test-container.helper.js';
+} from './test-container.helper';
 import cookieParser from 'cookie-parser';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'crypto';

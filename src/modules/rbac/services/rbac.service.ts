@@ -5,9 +5,9 @@ import {
   BadRequestException,
   ConflictException,
 } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
-import { CreateRoleDto, UpdateRoleDto } from '../dto/role.dto.js';
-import { RoleAssignmentDto } from '../dto/role-assignment.dto.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { CreateRoleDto, UpdateRoleDto } from '../dto/role.dto';
+import { RoleAssignmentDto } from '../dto/role-assignment.dto';
 
 @Injectable()
 export class RbacService {

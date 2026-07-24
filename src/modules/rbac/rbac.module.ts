@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
-import { PermissionResolverService } from './services/permission-resolver.service.js';
-import { RbacService } from './services/rbac.service.js';
+import { PermissionResolverService } from './services/permission-resolver.service';
+import { RbacService } from './services/rbac.service';
 
-import { RbacController } from './controllers/rbac.controller.js';
+import { RbacController } from './controllers/rbac.controller';
 
 @Module({
   controllers: [RbacController],

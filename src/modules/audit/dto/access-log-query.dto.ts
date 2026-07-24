@@ -1,6 +1,6 @@
 import { IsDateString, IsOptional, IsString, IsUUID } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { CursorPaginationDto } from './cursor-pagination.dto.js';
+import { CursorPaginationDto } from './cursor-pagination.dto';
 
 export class AccessLogQueryDto extends CursorPaginationDto {
   @ApiPropertyOptional({ description: 'Filter by start date (ISO string)' })

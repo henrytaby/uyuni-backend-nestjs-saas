@@ -1,9 +1,9 @@
 import { Inject, Injectable, NestMiddleware } from '@nestjs/common';
-import { requestContextStorage } from '../interceptors/request-context.interceptor.js';
+import { requestContextStorage } from '../interceptors/request-context.interceptor';
 import {
   TENANT_CONTEXT_SOURCE,
   type TenantContextSource,
-} from './tenant-context-source.js';
+} from './tenant-context-source';
 import type { Request, Response, NextFunction } from 'express';
 
 @Injectable()

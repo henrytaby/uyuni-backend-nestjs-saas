@@ -1,12 +1,12 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
-import { AppModule } from '../../src/app.module.js';
+import { AppModule } from '../../src/app.module';
 import {
   setupTestDb,
   teardownTestDb,
   cleanTestDb,
   TestDb,
-} from '../e2e/test-container.helper.js';
+} from '../e2e/test-container.helper';
 
 describe('Append-Only Protection (e2e)', () => {
   let app: INestApplication;

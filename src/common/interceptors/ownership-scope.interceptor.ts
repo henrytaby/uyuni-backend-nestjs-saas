@@ -9,9 +9,9 @@ import { Reflector } from '@nestjs/core';
 import {
   REQUIRE_PERMISSIONS_KEY,
   RequiredPermission,
-} from '../decorators/require-permissions.decorator.js';
-import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface.js';
-import { TenantContextService } from '../context/tenant-context.js';
+} from '../decorators/require-permissions.decorator';
+import type { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
+import { TenantContextService } from '../context/tenant-context';
 import { PermissionScope } from '@prisma/client';
 
 @Injectable()

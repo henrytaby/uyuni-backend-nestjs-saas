@@ -6,12 +6,12 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { PermissionAction } from '@prisma/client';
-import { AccessLogService } from '../services/access-log.service.js';
-import { AccessLogQueryDto } from '../dto/access-log-query.dto.js';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator.js';
-import { TenantContextService } from '../../../common/context/tenant-context.js';
-import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard.js';
-import { PermissionsGuard } from '../../../common/guards/permissions.guard.js';
+import { AccessLogService } from '../services/access-log.service';
+import { AccessLogQueryDto } from '../dto/access-log-query.dto';
+import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator';
+import { TenantContextService } from '../../../common/context/tenant-context';
+import { JwtAuthGuard } from '../../../common/guards/jwt-auth.guard';
+import { PermissionsGuard } from '../../../common/guards/permissions.guard';
 
 @ApiTags('Audit')
 @ApiBearerAuth()

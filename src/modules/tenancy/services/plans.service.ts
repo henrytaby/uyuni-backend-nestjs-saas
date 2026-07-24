@@ -3,12 +3,12 @@ import {
   NotFoundException,
   ConflictException,
 } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import {
   CreatePlanDto,
   UpdatePlanDto,
   DataTableRequestDto,
-} from '../dto/plan.dto.js';
+} from '../dto/plan.dto';
 
 @Injectable()
 export class PlansService {

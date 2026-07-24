@@ -35,7 +35,7 @@ This is a SaaS application. Data isolation is paramount.
 
 ### 4. Code Quality & Formatting
 - **TypeScript Strict Mode**: No `any` unless absolutely necessary (like in generic interceptor signatures).
-- **ES Modules**: The project uses `.js` extensions in imports (e.g., `import { Foo } from './foo.js'`). DO NOT remove the `.js` extension in your imports, this is required for modern ESM in NestJS.
+- **Imports**: Do NOT use file extensions (like `.js`) in your TypeScript relative imports. This aligns with NestJS defaults and improves developer experience.
 - **Error Handling**: Throw semantic NestJS exceptions (`NotFoundException`, `ForbiddenException`, `ConflictException`). Do not return raw `{ error: ... }` JSON objects manually. The `GlobalExceptionFilter` handles the rest.
 - **Logging**: Use the injected `Logger` (Pino) for meaningful audit trails, especially in security-sensitive areas (e.g., superadmin actions).
 - **ESLint & Prettier Compatibility**: When explicitly disabling an ESLint rule via comments, ALWAYS use block comments (`/* eslint-disable ... */` and `/* eslint-enable ... */`) instead of line comments (`// eslint-disable-next-line`). This prevents Prettier's auto-formatting from breaking the comment scope on multi-line statements.

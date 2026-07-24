@@ -7,7 +7,7 @@ import {
   IsBoolean,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { PermissionDto } from './permission.dto.js';
+import { PermissionDto } from './permission.dto';
 
 export class CreateRoleDto {
   @ApiProperty({ example: 'Manager' })

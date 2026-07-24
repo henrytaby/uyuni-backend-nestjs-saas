@@ -7,7 +7,7 @@ import {
 } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { ChangeAction } from '@prisma/client';
-import { CursorPaginationDto } from './cursor-pagination.dto.js';
+import { CursorPaginationDto } from './cursor-pagination.dto';
 
 export class ChangeRecordQueryDto extends CursorPaginationDto {
   @ApiPropertyOptional({ description: 'Filter by entity type' })

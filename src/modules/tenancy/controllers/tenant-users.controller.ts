@@ -16,14 +16,14 @@ import {
   ApiResponse,
   ApiBearerAuth,
 } from '@nestjs/swagger';
-import { TenantUsersService } from '../services/tenant-users.service.js';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator.js';
+import { TenantUsersService } from '../services/tenant-users.service';
+import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator';
 import { PermissionAction } from '@prisma/client';
 import {
   CreateTenantUserDto,
   UpdateTenantUserDto,
   TenantUserQueryDto,
-} from '../dto/tenant-user.dto.js';
+} from '../dto/tenant-user.dto';
 
 @ApiTags('tenant-users')
 @ApiBearerAuth()

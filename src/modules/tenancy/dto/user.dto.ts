@@ -7,7 +7,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { DataTableRequestDto } from './plan.dto.js';
+import { DataTableRequestDto } from './plan.dto';
 
 export class CreateUserDto {
   @ApiProperty({ description: 'Unique email address' })

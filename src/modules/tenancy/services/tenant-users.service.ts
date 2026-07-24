@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
   CreateTenantUserDto,
   UpdateTenantUserDto,
   TenantUserQueryDto,
-} from '../dto/tenant-user.dto.js';
+} from '../dto/tenant-user.dto';
 
 @Injectable()
 export class TenantUsersService {

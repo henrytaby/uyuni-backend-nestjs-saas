@@ -10,8 +10,8 @@ import { AppModule } from '../../src/app.module';
 import { GlobalExceptionFilter } from '../../src/common/filters/global-exception.filter';
 import { PrismaService } from '../../src/infrastructure/prisma/prisma.service';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { TENANT_CONTEXT_SOURCE } from '../../src/common/context/tenant-context-source.js';
-import { testTenantContextSource } from './test-tenant-context-source.js';
+import { TENANT_CONTEXT_SOURCE } from '../../src/common/context/tenant-context-source';
+import { testTenantContextSource } from './test-tenant-context-source';
 import {
   setupTestDb,
   teardownTestDb,

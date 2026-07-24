@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
-import { ChangeRecordQueryDto } from '../dto/change-record-query.dto.js';
-import { CursorPaginatedResponse } from '../dto/cursor-pagination.dto.js';
+import { PrismaService } from '../../../infrastructure/prisma/prisma.service';
+import { ChangeRecordQueryDto } from '../dto/change-record-query.dto';
+import { CursorPaginatedResponse } from '../dto/cursor-pagination.dto';
 
 @Injectable()
 export class ChangeRecordService {

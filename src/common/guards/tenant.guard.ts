@@ -5,8 +5,8 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { TenantContextService } from '../context/tenant-context.js';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator.js';
+import { TenantContextService } from '../context/tenant-context';
+import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 
 @Injectable()
 export class TenantGuard implements CanActivate {

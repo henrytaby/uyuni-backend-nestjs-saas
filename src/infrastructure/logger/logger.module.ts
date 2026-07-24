@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { LevelWithSilent } from 'pino';
-import { requestContextStorage } from '../../common/interceptors/request-context.interceptor.js';
+import { requestContextStorage } from '../../common/interceptors/request-context.interceptor';
 
 @Module({
   imports: [

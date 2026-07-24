@@ -1,7 +1,7 @@
 import { IsUUID, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { TENANT_ROLES } from './constants.js';
-import { DataTableRequestDto } from './plan.dto.js';
+import { TENANT_ROLES } from './constants';
+import { DataTableRequestDto } from './plan.dto';
 
 export class CreateTenantUserDto {
   /**

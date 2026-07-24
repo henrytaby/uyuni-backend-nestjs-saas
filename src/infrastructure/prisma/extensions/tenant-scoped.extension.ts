@@ -2,8 +2,8 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { InternalServerErrorException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
-import { TenantContextService } from '../../../common/context/tenant-context.js';
-import { convertToSoftDelete } from '../../../common/utils/soft-delete.js';
+import { TenantContextService } from '../../../common/context/tenant-context';
+import { convertToSoftDelete } from '../../../common/utils/soft-delete';
 
 /**
  * Per-request flag indicating the current async context is already running

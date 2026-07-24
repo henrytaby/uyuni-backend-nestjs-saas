@@ -2,7 +2,7 @@ import type { Request } from 'express';
 import type {
   RawTenantContext,
   TenantContextSource,
-} from '../../src/common/context/tenant-context-source.js';
+} from '../../src/common/context/tenant-context-source';
 
 /**
  * Testing-only implementation of TenantContextSource. Reads tenant identity

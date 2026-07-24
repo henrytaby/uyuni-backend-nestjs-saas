@@ -8,15 +8,15 @@ import {
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { ConfigService } from '@nestjs/config';
-import { TenantContextService } from '../../common/context/tenant-context.js';
-import { tenantScopedExtension } from './extensions/tenant-scoped.extension.js';
-import { appendOnlyExtension } from './extensions/append-only.extension.js';
-import { auditColumnsExtension } from './extensions/audit-columns.extension.js';
-import { cdcExtension } from './extensions/cdc.extension.js';
+import { TenantContextService } from '../../common/context/tenant-context';
+import { tenantScopedExtension } from './extensions/tenant-scoped.extension';
+import { appendOnlyExtension } from './extensions/append-only.extension';
+import { auditColumnsExtension } from './extensions/audit-columns.extension';
+import { cdcExtension } from './extensions/cdc.extension';
 import {
   TENANT_SCOPED_MODELS,
   DEFAULT_TENANT_SCOPED_MODELS,
-} from './extensions/tenant-scoped-models.js';
+} from './extensions/tenant-scoped-models';
 
 @Injectable()
 export class PrismaService
