@@ -14,7 +14,7 @@ Implement email-based authentication using `@nestjs/jwt` and Passport. Delivery 
 
 **Language/Version**: TypeScript 5.x strict
 
-**Primary Dependencies**: NestJS 11.x, Prisma 7.x, @nestjs/jwt, passport-jwt, @nestjs/passport, @nestjs/throttler, bcrypt, class-validator, class-transformer
+**Primary Dependencies**: NestJS 11.x, Prisma 7.x, @nestjs/jwt, passport-jwt, @nestjs/passport, @nestjs/throttler, bcryptjs, class-validator, class-transformer
 
 **Storage**: PostgreSQL 16+ (User table from spec 002; new RefreshToken entity)
 

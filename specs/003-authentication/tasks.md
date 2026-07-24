@@ -22,7 +22,7 @@ description: "Task list for 003-authentication implementation"
 
 **Purpose**: Project initialization and basic structure
 
-- [x] T001 Install authentication dependencies (`@nestjs/jwt`, `passport-jwt`, `@nestjs/passport`, `@nestjs/throttler`, `bcrypt`, `cookie-parser`, and types) in `package.json`
+- [x] T001 Install authentication dependencies (`@nestjs/jwt`, `passport-jwt`, `@nestjs/passport`, `@nestjs/throttler`, `bcryptjs`, `cookie-parser`, and types) in `package.json`
 - [x] T002 Update `src/main.ts` to use `cookie-parser` globally
 
 ---
