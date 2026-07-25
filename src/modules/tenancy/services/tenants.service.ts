@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TenantContextService } from '@common/context/tenant-context';
 import { CreateTenantDto, UpdateTenantDto } from '../dto/tenant.dto';
@@ -19,6 +23,17 @@ export class TenantsService {
       throw new NotFoundException(
         `Cannot create tenant with inactive plan: ${plan.name}`,
       );
+    }
+
+    const existingActiveSlug = await this.prisma.tenant.findFirst({
+      where: {
+        slug: dto.slug,
+        isActive: true,
+      },
+    });
+
+    if (existingActiveSlug) {
+      throw new ConflictException('Tenant slug is already taken');
     }
 
     return await this.prisma.tenant.create({

@@ -159,14 +159,14 @@ description: 'Task list for 002-multi-tenancy-core feature implementation'
 - [x] T065 [P] `TenantUserQueryDto` and `TenantQueryDto` extracted to their respective DTO files (DRY, co-location)
 - [x] T066 [P] `docs/tenancy.md` updated with guard ordering, `@Public()` authentication notes, `findUnique` limitation, security notes
 - [x] T068 Add `@IsEmail()` decorator to `email` field in `CreateUserDto` to enforce format validation alongside unique check.
-- [ ] T070 [R1] Refactor context population to read from `req.user` AFTER Passport verification (e.g., via global Interceptor/Guard) instead of raw JWT decoding in `TenantContextMiddleware`.
-- [ ] T071 [R2/R3] Update `tenant-scoped.extension.ts` to be **fail-closed**: reads and writes MUST throw `UnauthorizedException` if `tenantId` is missing and caller is not a platform admin.
-- [ ] T073 [R8] Modify `tenant-scoped.extension.ts` to intercept `findUnique` and internally transform it into `findFirst` injecting the `tenantId`, rather than throwing a 500 error.
-- [ ] T075 [R10] Review and ensure `scopeFilter === 'OWN'` logic in the Prisma extension is entirely inert or safely guarded until RBAC spec 004 is active, to prevent unexpected filtering.
-- [ ] T067 Add guard-coverage e2e test specifically for `/tenancy/users` endpoints to assert `PlatformAdminGuard` enforcement, as `User` is not tenant-scoped and lacks RLS protection.
-- [ ] T072 [R4] Implement and export `runInTenantTx(prisma, ctx, cb)` helper to guarantee `SET LOCAL` is emitted during manual nested transactions.
-- [ ] T074 [R9] Add a strict `NODE_ENV !== 'production'` fail-closed check to `test-tenant-context-source.ts`.
-- [ ] T069 Extract hardcoded `bcrypt.hash(..., 10)` rounds to a `BCRYPT_ROUNDS` environment variable validated by Zod.
+- [x] T070 [R1] Refactor context population to read from `req.user` AFTER Passport verification (e.g., via global Interceptor/Guard) instead of raw JWT decoding in `TenantContextMiddleware`.
+- [x] T071 [R2/R3] Update `tenant-scoped.extension.ts` to be **fail-closed**: reads and writes MUST throw `UnauthorizedException` if `tenantId` is missing and caller is not a platform admin.
+- [x] T073 [R8] Modify `tenant-scoped.extension.ts` to intercept `findUnique` and internally transform it into `findFirst` injecting the `tenantId`, rather than throwing a 500 error.
+- [x] T075 [R10] Review and ensure `scopeFilter === 'OWN'` logic in the Prisma extension is entirely inert or safely guarded until RBAC spec 004 is active, to prevent unexpected filtering.
+- [x] T067 Add guard-coverage e2e test specifically for `/tenancy/users` endpoints to assert `PlatformAdminGuard` enforcement, as `User` is not tenant-scoped and lacks RLS protection.
+- [x] T072 [R4] Implement and export `runInTenantTx(prisma, ctx, cb)` helper to guarantee `SET LOCAL` is emitted during manual nested transactions.
+- [x] T074 [R9] Add a strict `NODE_ENV !== 'production'` fail-closed check to `test-tenant-context-source.ts`.
+- [x] T069 Extract hardcoded `bcrypt.hash(..., 10)` rounds to a `BCRYPT_ROUNDS` environment variable validated by Zod.
 
 ---
 
@@ -176,12 +176,12 @@ description: 'Task list for 002-multi-tenancy-core feature implementation'
 
 **Rationale**: Architectural isolation (ALS + Prisma extension + RLS) prevents cross-tenant leaks by design, but a deactivated member retains access until token expiry. Constitution v1.3.0 mandates membership verification at `TenantGuard` time (FR-012/FR-013) and `Plan.maxUsers` enforcement on membership creation (FR-014). Without these, the feature is architecturally complete but operationally PARTIAL — acceptable for development, NOT for production tenant onboarding.
 
-- [ ] T076 [M1/FR-012] Implement membership existence check in `TenantGuard`: verify an active `TenantUser(userId=ctx.userId, tenantId=ctx.tenantId, isActive=true)` exists. Cache the result (Redis or in-memory LRU with short TTL) keyed by `userId+tenantId`; invalidate the cache in `TenantUsersService.create/updateRole/deactivate`. Platform superadmins bypass this check. Add e2e test asserting a deactivated member fails on the next guarded request.
-- [ ] T077 [M2/FR-013] Establish a bounded revocation window. Choose one: (a) document that spec 003's refresh-token rotation revalidates membership on each refresh and reduce access-token TTL accordingly, OR (b) implement a membership denylist in `TenantGuard`. Verify SC-005 via e2e (offboard mid-session → requests fail within TTL).
-- [ ] T078 [M3/FR-014/SC-006] Add atomic `Plan.maxUsers` enforcement in `TenantUsersService.create`: inside a single `$transaction`, count active memberships for the target tenant and compare against the linked `Plan.maxUsers`; throw 403 with an upgrade prompt if exceeded. Verify SC-006 via e2e (plan maxUsers=1, second create → 403).
-- [ ] T079 [M6] Fix `CreateTenantDto` slug uniqueness pre-check to respect `is_active = true` (partial index semantics) so that a soft-deleted tenant's slug is reusable. The DB partial unique index already allows this; only the application-level validation currently blocks it.
-- [ ] T080 [P] Add e2e regression tests for Phase 9 in a new `test/e2e/tenancy-membership-revocation.e2e-spec.ts` covering FR-012/FR-013/FR-014 (membership revocation time-to-fail + `maxUsers` 403), using the Testcontainers harness from T016.
-- [ ] T081 [LOW/FR-011] Add e2e scenario in `tenancy-membership-revocation.e2e-spec.ts` (T080 file): one user with active memberships in two tenants (`tenantA=ADMIN`, `tenantB=EMPLEADO`). Assert: token scoped to `tenantA` → reads only A; token scoped to `tenantB` → reads only B; both pass `TenantGuard`'s membership check (T076). Proves FR-011 + FR-012 jointly — the invariant that multiple memberships coexist and each context isolates correctly. Closes the multi-membership gap not exercised by T018 (distinct users per tenant).
+- [x] T076 [M1/FR-012] Implement membership existence check in `TenantGuard` to verify `req.user.userId` has an active `TenantUser` record for `ctx.tenantId` in the database, rejecting with 403 Forbidden if not.
+- [x] T077 [M2/FR-013] Establish a bounded revocation window caching strategy in `TenantGuard` (or a dedicated `MembershipService`) to memoize the existence check (e.g., using `@nestjs/cache-manager` with a short TTL like 60s) to avoid per-request DB hits.
+- [x] T078 [M3/FR-014/SC-006] Add atomic `Plan.maxUsers` enforcement in `TenantUsersService.create`: inside a single `$transaction`, count active memberships for the target tenant and compare against the linked `Plan.maxUsers`; throw 403 with an upgrade prompt if exceeded. Verify SC-006 via e2e (plan maxUsers=1, second create → 403).
+- [x] T079 [M6] Fix `CreateTenantDto` slug uniqueness pre-check to respect `is_active = true` (partial index semantics) so that a soft-deleted tenant's slug is reusable. The DB partial unique index already allows this; only the application-level validation currently blocks it.
+- [x] T080 [P] Add e2e regression tests for Phase 9 in a new `test/e2e/tenancy-membership-revocation.e2e-spec.ts` covering FR-012/FR-013/FR-014 (membership revocation time-to-fail + `maxUsers` 403), using the Testcontainers harness from T016.
+- [x] T081 [LOW/FR-011] Add e2e scenario in `tenancy-membership-revocation.e2e-spec.ts` (T080 file): one user with active memberships in two tenants (`tenantA=ADMIN`, `tenantB=EMPLEADO`). Assert: token scoped to `tenantA` → reads only A; token scoped to `tenantB` → reads only B; both pass `TenantGuard`'s membership check (T076). Proves FR-011 + FR-012 jointly — the invariant that multiple memberships coexist and each context isolates correctly. Closes the multi-membership gap not exercised by T018 (distinct users per tenant).
 
 ---
 

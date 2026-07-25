@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+  ForbiddenException,
+} from '@nestjs/common';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { Prisma } from '@prisma/client';
 import {
@@ -6,19 +11,60 @@ import {
   UpdateTenantUserDto,
   TenantUserQueryDto,
 } from '../dto/tenant-user.dto';
+import { runInTenantTx } from '@infrastructure/prisma/extensions/tenant-scoped.extension';
+import { TenantContextService } from '@common/context/tenant-context';
 
 @Injectable()
 export class TenantUsersService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly tenantContext: TenantContextService,
+  ) {}
 
+  /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
   async create(dto: CreateTenantUserDto) {
-    return await this.prisma.tenantUser.create({
-      data: {
-        userId: dto.userId,
-        role: dto.role,
-      } as Prisma.TenantUserUncheckedCreateInput,
-    });
+    const tenantId = this.tenantContext.getTenantId();
+    if (!tenantId) {
+      throw new InternalServerErrorException('Tenant ID missing from context');
+    }
+
+    return await runInTenantTx(
+      this.prisma,
+      { tenantId, isPlatformAdmin: this.tenantContext.getIsPlatformAdmin() },
+      async (tx) => {
+        const tenant = await tx.tenant.findUnique({
+          where: { id: tenantId },
+          include: { plan: true },
+        });
+
+        if (!tenant || !tenant.plan) {
+          throw new NotFoundException('Tenant or plan not found');
+        }
+
+        const countResult = await tx.$queryRaw<[{ count: number }]>`
+          SELECT count(*)::int as count 
+          FROM "TenantUser" 
+          WHERE tenant_id = ${tenantId}::uuid AND is_active = true 
+          FOR UPDATE
+        `;
+        const activeUsersCount = countResult[0].count;
+
+        if (activeUsersCount >= tenant.plan.maxUsers) {
+          throw new ForbiddenException(
+            `Plan limit exceeded. Maximum allowed users: ${tenant.plan.maxUsers}. Please upgrade your plan.`,
+          );
+        }
+
+        return tx.tenantUser.create({
+          data: {
+            userId: dto.userId,
+            role: dto.role,
+          } as Prisma.TenantUserUncheckedCreateInput,
+        });
+      },
+    );
   }
+  /* eslint-enable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-return */
 
   async list(
     query: TenantUserQueryDto = {},

@@ -4,6 +4,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import * as bcryptjs from 'bcryptjs';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TenantContextService } from '@common/context/tenant-context';
 import { CreateUserDto, UpdateUserDto } from '../dto/user.dto';
@@ -24,6 +25,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly tenantContext: TenantContextService,
+    private readonly configService: ConfigService,
   ) {}
 
   async create(dto: CreateUserDto) {
@@ -34,7 +36,8 @@ export class UsersService {
       throw new ConflictException('Email already registered');
     }
 
-    const passwordHash = await bcryptjs.hash(dto.password, 10);
+    const rounds = this.configService.get<number>('BCRYPT_ROUNDS', 10);
+    const passwordHash = await bcryptjs.hash(dto.password, rounds);
 
     return this.prisma.user.create({
       data: {

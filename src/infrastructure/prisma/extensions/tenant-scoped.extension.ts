@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call */
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { InternalServerErrorException } from '@nestjs/common';
+import { UnauthorizedException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { TenantContextService } from '@common/context/tenant-context';
 import { convertToSoftDelete } from '@common/utils/soft-delete';
@@ -67,6 +67,18 @@ export function tenantScopedExtension(
 
             let modifiedArgs = args as Record<string, unknown>;
 
+            if (isWrite && !tenantId && !isPlatformAdmin) {
+              throw new UnauthorizedException(
+                'Tenant context is required for tenant-scoped write operations',
+              );
+            }
+
+            if (isRead && !tenantId && !isPlatformAdmin) {
+              throw new UnauthorizedException(
+                'Tenant context is required for tenant-scoped read operations',
+              );
+            }
+
             if (isWrite && tenantId) {
               modifiedArgs = injectWriteContext(
                 modifiedArgs,
@@ -77,17 +89,11 @@ export function tenantScopedExtension(
               );
             }
 
+            let actualOperation = operation;
+
             if (isRead && tenantId && !isPlatformAdmin) {
               if (operation === 'findUnique') {
-                // findUnique cannot accept WHERE keys beyond the unique
-                // selector; the isolation filter cannot be applied. Reject
-                // with a controlled error (not a raw throw) and direct the
-                // caller to findFirst. See docs/tenancy.md.
-                throw new InternalServerErrorException(
-                  `tenant-scoped extension: \`findUnique\` on "${model}" is ` +
-                    `not supported because it cannot filter by tenant_id; ` +
-                    `use \`findFirst({ where: { id } })\` instead.`,
-                );
+                actualOperation = 'findFirst';
               }
               modifiedArgs = injectReadFilter(
                 modifiedArgs,
@@ -114,9 +120,9 @@ export function tenantScopedExtension(
                 await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'true', true)`;
               }
               // Convert soft-delete operation names before calling the inner transaction
-              let actualOperation = operation;
-              if (operation === 'delete') actualOperation = 'update';
-              if (operation === 'deleteMany') actualOperation = 'updateMany';
+              if (actualOperation === 'delete') actualOperation = 'update';
+              if (actualOperation === 'deleteMany')
+                actualOperation = 'updateMany';
 
               // Re-enter the extension on the transactional client; the
               // insideTenantTx flag short-circuits to query(modifiedArgs),
@@ -234,4 +240,20 @@ function injectReadFilter(
   }
 
   return cleanArgs;
+}
+
+export function runInTenantTx<T>(
+  prisma: any,
+  ctx: { tenantId: string | null; isPlatformAdmin: boolean },
+  cb: (tx: any) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(async (tx: any) => {
+    if (ctx.tenantId) {
+      await tx.$executeRaw`SELECT set_config('app.tenant_id', ${ctx.tenantId}, true)`;
+    }
+    if (ctx.isPlatformAdmin) {
+      await tx.$executeRaw`SELECT set_config('app.is_platform_admin', 'true', true)`;
+    }
+    return insideTenantTx.run(true, () => cb(tx));
+  });
 }

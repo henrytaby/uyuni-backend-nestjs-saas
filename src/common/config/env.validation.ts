@@ -26,6 +26,7 @@ const envSchema = z.object({
     .optional()
     .nullable()
     .default(90),
+  BCRYPT_ROUNDS: z.coerce.number().int().min(4).max(31).default(10),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

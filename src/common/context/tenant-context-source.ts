@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { InjectionToken } from '@nestjs/common';
 import type { Request } from 'express';
 
@@ -27,47 +28,24 @@ export const TENANT_CONTEXT_SOURCE: InjectionToken<TenantContextSource> =
   'TENANT_CONTEXT_SOURCE';
 
 export const defaultTenantContextSource: TenantContextSource = (
-  req: Request,
+  req: Request & { user?: any },
 ): RawTenantContext => {
-  interface TokenPayload {
-    sub?: string;
-    user_id?: string;
-    tenant_id?: string | null;
-    tenantId?: string | null;
-    is_platform_admin?: boolean;
-    isPlatformAdmin?: boolean;
-    userId?: string;
-  }
-  let jwtPayload: TokenPayload = {};
-
-  const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith('Bearer ')) {
-    const token = authHeader.split(' ')[1];
-    try {
-      const payloadPart = token.split('.')[1];
-      if (payloadPart) {
-        const decoded = Buffer.from(payloadPart, 'base64').toString('utf8');
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        jwtPayload = JSON.parse(decoded);
-      }
-    } catch {
-      // Ignore parse errors; JwtAuthGuard will securely reject it later.
-    }
-  }
-
-  // Fallback to req.user for tests or if another middleware populated it
-  if (!jwtPayload.sub && (req as unknown as { user?: TokenPayload }).user) {
-    const u = (req as unknown as { user: TokenPayload }).user;
-    jwtPayload = {
-      tenant_id: u.tenantId ?? u.tenant_id,
-      sub: u.userId ?? u.sub,
-      is_platform_admin: u.isPlatformAdmin ?? u.is_platform_admin,
-    };
-  }
-
   return {
-    tenantId: jwtPayload.tenant_id ?? null,
-    userId: jwtPayload.sub ?? jwtPayload.user_id ?? null,
-    isPlatformAdmin: jwtPayload.is_platform_admin === true,
+    get tenantId() {
+      return (
+        (req.user?.tenantId as string) ||
+        (req.user?.tenant_id as string) ||
+        null
+      );
+    },
+    get userId() {
+      return (req.user?.userId as string) || (req.user?.sub as string) || null;
+    },
+    get isPlatformAdmin() {
+      return (
+        req.user?.isPlatformAdmin === true ||
+        req.user?.is_platform_admin === true
+      );
+    },
   };
 };

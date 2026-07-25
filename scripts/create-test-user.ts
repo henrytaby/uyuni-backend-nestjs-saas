@@ -1,7 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import pkg from 'pg';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 
 const { Pool } = pkg;
 const connectionString = 'postgresql://postgres:postgres@localhost:5432/uyuni?schema=public';

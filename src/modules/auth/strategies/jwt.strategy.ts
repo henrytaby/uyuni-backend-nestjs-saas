@@ -9,6 +9,7 @@ export interface JwtPayload {
   mfa_verified: boolean;
   tenant_id?: string;
   roles?: string[];
+  is_platform_admin?: boolean;
 }
 
 @Injectable()
@@ -35,6 +36,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       mfaVerified: payload.mfa_verified,
       tenantId: payload.tenant_id,
       roles: payload.roles,
+      isPlatformAdmin: payload.is_platform_admin === true,
     };
   }
 }

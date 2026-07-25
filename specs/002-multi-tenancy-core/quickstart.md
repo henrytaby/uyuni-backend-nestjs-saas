@@ -43,7 +43,13 @@
    - Plan: `name="Pro", tierLevel=2, maxUsers=25, moduleAccess=[...,"sales","inventory"]`
    - Platform admin User: `isPlatformAdmin=true`
 
-3. **Start the server**: `npm run start:dev`
+3. **Seed a Developer Test User** (for local development only, creates a tenant and an owner):
+   ```bash
+   npx ts-node scripts/create-test-user.ts
+   ```
+   *This gives you `test@uyuni.dev` associated with a `test-company` tenant so you can test tenant-scoped APIs without using the platform admin bypass.*
+
+4. **Start the server**: `npm run start:dev`
 
 ## Validation Scenarios
 

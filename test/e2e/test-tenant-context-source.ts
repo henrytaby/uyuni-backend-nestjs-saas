@@ -14,9 +14,21 @@ import type {
  */
 export const testTenantContextSource: TenantContextSource = (
   req: Request,
-): RawTenantContext => ({
-  tenantId: (req.headers['x-test-tenant-id'] as string | undefined) ?? null,
-  userId: (req.headers['x-test-user-id'] as string | undefined) ?? null,
-  isPlatformAdmin:
-    (req.headers['x-test-platform-admin'] as string | undefined) === 'true',
-});
+): RawTenantContext => {
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('testTenantContextSource MUST NOT be used in production');
+  }
+  return {
+    get tenantId() {
+      return (req.headers['x-test-tenant-id'] as string | undefined) ?? null;
+    },
+    get userId() {
+      return (req.headers['x-test-user-id'] as string | undefined) ?? null;
+    },
+    get isPlatformAdmin() {
+      return (
+        (req.headers['x-test-platform-admin'] as string | undefined) === 'true'
+      );
+    },
+  };
+};
