@@ -78,3 +78,12 @@ Bienvenido a **Uyuni SaaS Backend**, un backend empresarial moderno y altamente 
 | `npm run test:e2e` | End-to-end tests |
 | `npm run prisma:migrate` | Run Prisma migrations |
 | `npm run prisma:generate` | Generate Prisma client |
+
+## Development, Testing & Local Deployment
+
+See **[docs/development-and-testing-guide.md](docs/development-and-testing-guide.md)** for:
+- raising the stack locally, seeding data and logging in (`platform-admin@uyuni.dev` / `Admin123!`);
+- the isolated e2e database harness (`E2E_USE_EXTERNAL_PG=1`, no Docker) and cleanup;
+- unit/e2e commands and the 100K performance baseline;
+- migration/index guidance (`pg_trgm`, concurrent index script) and troubleshooting.
+

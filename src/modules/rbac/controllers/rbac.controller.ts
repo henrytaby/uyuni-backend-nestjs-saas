@@ -143,7 +143,7 @@ export class RbacController {
   @RequirePermissions({ module: 'tenancy', action: PermissionAction.DELETE })
   @ApiOperation({ summary: 'Delete a custom role' })
   deleteRole(@Request() req: AuthenticatedRequest, @Param('id') id: string) {
-    return this.rbacService.deleteRole(id, req.user.tenantId!);
+    return this.rbacService.deleteRole(id, req.user.tenantId!, req.user.userId);
   }
 
   @Get('assignments')

@@ -12,11 +12,24 @@ import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { TENANT_CONTEXT_SOURCE } from '@/common/context/tenant-context-source';
 import { testTenantContextSource } from './test-tenant-context-source';
+import { installTestJwtBridge } from './test-auth-bridge';
 import {
   setupTestDb,
   teardownTestDb,
   type TestDb,
 } from './test-container.helper';
+
+const expectPaginatedEnvelope = (body: Record<string, unknown>) => {
+  expect(body.total).toBeUndefined();
+  expect(body.meta).toEqual({
+    total: expect.any(Number),
+    page: 1,
+    pageSize: 25,
+    totalPages: expect.any(Number),
+    hasNextPage: expect.any(Boolean),
+    hasPreviousPage: false,
+  });
+};
 
 const ADMIN_HEADERS = {
   'x-test-platform-admin': 'true',
@@ -49,6 +62,7 @@ describe('Tenancy CRUD e2e (US2)', () => {
 
     app = moduleFixture.createNestApplication();
     app.getHttpAdapter().getInstance() as Express;
+    installTestJwtBridge(app);
     app.use(helmet());
     server = app.getHttpServer();
 
@@ -69,6 +83,19 @@ describe('Tenancy CRUD e2e (US2)', () => {
 
     await app.init();
     prisma = app.get(PrismaService);
+
+    // The audit-columns extension injects createdById/updatedById from the
+    // request context, so the synthetic platform-admin user in ADMIN_HEADERS
+    // must exist to satisfy the audit FK constraints.
+    await testDb.adminPrisma.user.create({
+      data: {
+        id: ADMIN_HEADERS['x-test-user-id'],
+        email: 'platform-admin-e2e@uyuni.dev',
+        passwordHash: 'hash',
+        isPlatformAdmin: true,
+        isActive: true,
+      },
+    });
   });
 
   afterAll(async () => {
@@ -99,6 +126,7 @@ describe('Tenancy CRUD e2e (US2)', () => {
         .set(ADMIN_HEADERS);
       expect(res.status).toBe(200);
       expect(res.body.data.length).toBeGreaterThan(0);
+      expectPaginatedEnvelope(res.body);
     });
 
     test('GET /tenancy/plans/:id returns the plan', async () => {
@@ -164,6 +192,7 @@ describe('Tenancy CRUD e2e (US2)', () => {
         .set(ADMIN_HEADERS);
       expect(res.status).toBe(200);
       expect(res.body.data.length).toBeGreaterThan(0);
+      expectPaginatedEnvelope(res.body);
     });
 
     test('GET /tenancy/tenants/:id returns the tenant', async () => {
@@ -223,6 +252,7 @@ describe('Tenancy CRUD e2e (US2)', () => {
         .set(ADMIN_HEADERS);
       expect(res.status).toBe(200);
       expect(res.body.data.length).toBeGreaterThan(0);
+      expectPaginatedEnvelope(res.body);
     });
 
     test('GET /tenancy/users/:id returns the user', async () => {
@@ -287,6 +317,10 @@ describe('Tenancy CRUD e2e (US2)', () => {
       const res = await request(server)
         .post('/tenancy/tenant-users')
         .set({
+          // TenantGuard now requires an active member (or platform admin) to
+          // manage memberships; use the platform-admin path like the other
+          // CRUD requests in this suite.
+          'x-test-platform-admin': 'true',
           'x-test-tenant-id': memTenantId,
           'x-test-user-id': memUserId,
         })
@@ -299,6 +333,7 @@ describe('Tenancy CRUD e2e (US2)', () => {
       const res = await request(server)
         .post('/tenancy/tenant-users')
         .set({
+          'x-test-platform-admin': 'true',
           'x-test-tenant-id': memTenantId,
           'x-test-user-id': memUserId,
         })

@@ -95,7 +95,14 @@ see their own.
       "joinedAt": "2026-07-07T12:00:00Z"
     }
   ],
-  "total": 1
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "pageSize": 25,
+    "totalPages": 1,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
 }
 ```
 

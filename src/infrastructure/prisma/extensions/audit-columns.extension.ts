@@ -3,6 +3,16 @@ import { Prisma } from '@prisma/client';
 import { TenantContextService } from '@common/context/tenant-context';
 import { convertToSoftDelete } from '@common/utils/soft-delete';
 
+const AUDIT_COLUMN_MODELS: ReadonlySet<string> = new Set(
+  Prisma.dmmf.datamodel.models
+    .filter(
+      (model) =>
+        model.fields.some((field) => field.name === 'createdById') &&
+        model.fields.some((field) => field.name === 'updatedById'),
+    )
+    .map((model) => model.name),
+);
+
 export function auditColumnsExtension(
   tenantContextService: TenantContextService,
   tenantScopedModels: ReadonlySet<string>,
@@ -13,7 +23,11 @@ export function auditColumnsExtension(
       query: {
         $allModels: {
           async $allOperations({ model, operation, args, query }) {
-            if (!model || tenantScopedModels.has(model)) {
+            if (
+              !model ||
+              tenantScopedModels.has(model) ||
+              !AUDIT_COLUMN_MODELS.has(model)
+            ) {
               return query(args);
             }
 
@@ -32,6 +46,7 @@ export function auditColumnsExtension(
                   ...((modified.data as Record<string, unknown>) ?? {}),
                 };
                 data.createdById = userId;
+                data.updatedById = userId;
                 modified.data = data;
                 break;
               }
@@ -42,11 +57,13 @@ export function auditColumnsExtension(
                   modified.data = rawData.map((item) => ({
                     ...item,
                     createdById: userId,
+                    updatedById: userId,
                   }));
                 } else if (rawData) {
                   modified.data = {
                     ...rawData,
                     createdById: userId,
+                    updatedById: userId,
                   };
                 }
                 break;
@@ -65,6 +82,7 @@ export function auditColumnsExtension(
                   ...((modified.create as Record<string, unknown>) ?? {}),
                 };
                 create.createdById = userId;
+                create.updatedById = userId;
                 modified.create = create;
 
                 const update = {

@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { AppModule } from '@/app.module';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import {
   setupTestDb,
   teardownTestDb,
@@ -11,6 +12,7 @@ import {
 describe('CDC Sensitive Field Redaction (e2e)', () => {
   let app: INestApplication;
   let testDb: TestDb;
+  let prisma: PrismaService;
 
   beforeAll(async () => {
     testDb = await setupTestDb();
@@ -24,6 +26,7 @@ describe('CDC Sensitive Field Redaction (e2e)', () => {
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
     await app.init();
+    prisma = app.get(PrismaService);
   });
 
   afterAll(async () => {
@@ -36,7 +39,7 @@ describe('CDC Sensitive Field Redaction (e2e)', () => {
   });
 
   it('redacts User.passwordHash in ChangeRecord', async () => {
-    const user = await testDb.adminPrisma.user.create({
+    const user = await prisma.user.create({
       data: {
         email: 'redact@example.com',
         passwordHash: 'super-secret-hash',
@@ -56,7 +59,7 @@ describe('CDC Sensitive Field Redaction (e2e)', () => {
   });
 
   it('redacts RefreshToken.tokenHash in ChangeRecord', async () => {
-    const user = await testDb.adminPrisma.user.create({
+    const user = await prisma.user.create({
       data: {
         email: 'refresh@example.com',
         passwordHash: 'super-secret-hash',
@@ -67,13 +70,11 @@ describe('CDC Sensitive Field Redaction (e2e)', () => {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7);
 
-    const token = await testDb.adminPrisma.refreshToken.create({
+    const token = await prisma.refreshToken.create({
       data: {
         userId: user.id,
         tokenHash: 'very-secret-token-hash',
         expiresAt,
-        deviceInfo: 'test-device',
-        ipAddress: '127.0.0.1',
       },
     });
 
@@ -88,7 +89,7 @@ describe('CDC Sensitive Field Redaction (e2e)', () => {
     expect(records.length).toBe(1);
     const newValue = records[0].newValue as any;
     expect(newValue).toBeDefined();
-    expect(newValue.deviceInfo).toBe('test-device');
+    expect(newValue.userId).toBe(user.id);
     expect(newValue.tokenHash).toBe('[REDACTED]');
   });
 });

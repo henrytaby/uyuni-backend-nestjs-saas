@@ -11,6 +11,7 @@ import {
 import cookieParser from 'cookie-parser';
 import * as bcrypt from 'bcryptjs';
 import { randomUUID } from 'crypto';
+import { grantTenancyPermissions } from '../e2e/test-rbac.helper';
 
 describe('Audit Columns Auto-injection (e2e)', () => {
   let app: INestApplication;
@@ -82,8 +83,18 @@ describe('Audit Columns Auto-injection (e2e)', () => {
       },
     });
 
+    const membership = await testDb.adminPrisma.tenantUser.findFirstOrThrow({
+      where: { userId, tenantId },
+    });
+    await grantTenancyPermissions(testDb.adminPrisma, membership.id, tenantId, [
+      'READ',
+      'CREATE',
+      'UPDATE',
+      'DELETE',
+    ]);
+
     // Create a role directly to test the entity creation with zero-code columns
-    await testDb.getPrismaService().role.create({
+    await testDb.adminPrisma.role.create({
       data: {
         name: 'TestRoleBase',
         tenantId,

@@ -5,7 +5,22 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TenantContextService } from '@common/context/tenant-context';
+import { DataTableResponseDto } from '@common/dto/datatable-response.dto';
+import {
+  buildPageMeta,
+  clampPage,
+  clampPageSize,
+} from '@common/repository/pagination.util';
 import { CreateTenantDto, UpdateTenantDto } from '../dto/tenant.dto';
+
+export interface TenantListItem {
+  id: string;
+  name: string;
+  slug: string;
+  paymentState: string;
+  planName: string;
+  isActive: boolean;
+}
 
 @Injectable()
 export class TenantsService {
@@ -53,7 +68,9 @@ export class TenantsService {
     searchTerm?: string,
     paymentState?: string,
     isActive?: boolean,
-  ) {
+  ): Promise<DataTableResponseDto<TenantListItem>> {
+    const currentPage = clampPage(page);
+    const size = clampPageSize(pageSize);
     const where: Record<string, unknown> = {};
     // Default to active tenants (contracts/tenants.md no explicit default,
     // but implicitly true for platform view; allow override)
@@ -69,8 +86,8 @@ export class TenantsService {
     const [data, total] = await Promise.all([
       this.prisma.tenant.findMany({
         where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
+        skip: (currentPage - 1) * size,
+        take: size,
         include: { plan: { select: { name: true } } },
         orderBy: { createdAt: 'desc' },
       }),
@@ -86,7 +103,7 @@ export class TenantsService {
         planName: t.plan.name,
         isActive: t.isActive,
       })),
-      total,
+      meta: buildPageMeta(total, currentPage, size),
     };
   }
 

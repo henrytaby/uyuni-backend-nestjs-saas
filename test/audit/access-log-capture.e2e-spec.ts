@@ -22,6 +22,7 @@ describe('AccessLogInterceptor (e2e)', () => {
   const testPassword = 'password123';
 
   beforeAll(async () => {
+    process.env.ACCESS_LOG_ENABLED = '1';
     testDb = await setupTestDb();
     process.env.DATABASE_URL = testDb.databaseUrl;
     process.env.JWT_SECRET = 'test-secret';
@@ -39,6 +40,7 @@ describe('AccessLogInterceptor (e2e)', () => {
   afterAll(async () => {
     await app.close();
     await teardownTestDb(testDb);
+    process.env.ACCESS_LOG_ENABLED = '0';
   });
 
   beforeEach(async () => {
@@ -89,12 +91,19 @@ describe('AccessLogInterceptor (e2e)', () => {
     accessToken = loginRes.body.accessToken;
   });
 
-  const waitForLog = async (route: string) => {
+  const waitForLog = async (
+    route: string,
+    predicate: (log: {
+      statusCode: number;
+      userId: string | null;
+    }) => boolean = () => true,
+  ) => {
     for (let i = 0; i < 20; i++) {
       const logs = await testDb.adminPrisma.accessLog.findMany({
         where: { route },
       });
-      if (logs.length > 0) return logs;
+      const matching = logs.filter(predicate);
+      if (matching.length > 0) return matching;
       await new Promise((r) => setTimeout(r, 50));
     }
     return [];
@@ -123,7 +132,10 @@ describe('AccessLogInterceptor (e2e)', () => {
       .set('X-Tenant-ID', tenantId)
       .expect(200);
 
-    const logs = await waitForLog('/auth/me');
+    const logs = await waitForLog(
+      '/auth/me',
+      (log) => log.statusCode === 200 && log.userId === userId,
+    );
     expect(logs.length).toBeGreaterThan(0);
     const log = logs.find((l) => l.statusCode === 200 && l.userId === userId);
     expect(log).toBeDefined();
@@ -140,7 +152,7 @@ describe('AccessLogInterceptor (e2e)', () => {
       .set('Authorization', `Bearer invalid-token`)
       .expect(401);
 
-    const logs = await waitForLog('/auth/me');
+    const logs = await waitForLog('/auth/me', (log) => log.statusCode === 401);
     expect(logs.length).toBeGreaterThan(0);
     const log = logs.find((l) => l.statusCode === 401);
     expect(log).toBeDefined();

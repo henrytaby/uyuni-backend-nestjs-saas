@@ -25,3 +25,16 @@ export const TENANT_SCOPED_MODELS: InjectionToken<ReadonlySet<string>> =
 export const DEFAULT_TENANT_SCOPED_MODELS: ReadonlySet<string> = new Set([
   'TenantUser',
 ]);
+
+/**
+ * Models that carry a `tenant_id` column that is intentionally NULLABLE (they
+ * allow null tenancy for unauthenticated/public requests, e.g. audit records
+ * and global roles). The tenant-scoped extension fails closed for any other
+ * model that has a `tenant_id` column but is not registered in
+ * `TENANT_SCOPED_MODELS`, so these must be explicitly exempted.
+ */
+export const NULLABLE_TENANT_MODELS: ReadonlySet<string> = new Set([
+  'Role',
+  'AccessLog',
+  'ChangeRecord',
+]);

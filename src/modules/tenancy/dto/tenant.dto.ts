@@ -7,6 +7,7 @@ import {
   Matches,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { BooleanQueryParam } from '@common/decorators/boolean-query-param.decorator';
 import { DataTableRequestDto } from './plan.dto';
 
 export class CreateTenantDto {
@@ -74,4 +75,8 @@ export class TenantQueryDto extends DataTableRequestDto {
   @IsOptional()
   @IsString()
   paymentState?: string;
+
+  @ApiPropertyOptional({ description: 'Include/exclude inactive tenants' })
+  @BooleanQueryParam()
+  isActive?: boolean;
 }

@@ -1,31 +1,32 @@
-import {
-  Injectable,
-  NestInterceptor,
-  ExecutionContext,
-  CallHandler,
-  Logger,
-} from '@nestjs/common';
-import { Observable } from 'rxjs';
+import { Injectable, Logger, NestMiddleware } from '@nestjs/common';
+import type { NextFunction, Request, Response } from 'express';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TenantContextService } from '../context/tenant-context';
 
+/**
+ * Captures one access log row per request. Implemented as middleware (instead
+ * of an interceptor) so requests rejected by guards (e.g. 401/403) are logged
+ * too: interceptors only run after the guard pipeline succeeds.
+ */
 @Injectable()
-export class AccessLogInterceptor implements NestInterceptor {
-  private readonly logger = new Logger(AccessLogInterceptor.name);
+export class AccessLogMiddleware implements NestMiddleware {
+  private readonly logger = new Logger(AccessLogMiddleware.name);
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly tenantContextService: TenantContextService,
   ) {}
 
-  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
-    const ctx = context.switchToHttp();
-    const req = ctx.getRequest<import('express').Request>();
-    const res = ctx.getResponse<import('express').Response>();
+  use(req: Request, res: Response, next: NextFunction): void {
+    const accessLogEnabled = process.env.ACCESS_LOG_ENABLED;
+    if (accessLogEnabled === '0' || accessLogEnabled === 'false') {
+      next();
+      return;
+    }
 
     const startMs = Date.now();
     const method = req.method;
-    const route = req.url;
+    const route = req.originalUrl || req.url;
     const ip = req.ip || 'unknown';
     const userAgent = req.headers['user-agent'] || null;
 
@@ -45,10 +46,10 @@ export class AccessLogInterceptor implements NestInterceptor {
             statusCode,
             ip,
             userAgent,
-            userId,
-            tenantId,
             requestId,
             durationMs,
+            ...(userId ? { user: { connect: { id: userId } } } : {}),
+            ...(tenantId ? { tenant: { connect: { id: tenantId } } } : {}),
           },
         })
         .catch((error) => {
@@ -59,6 +60,6 @@ export class AccessLogInterceptor implements NestInterceptor {
         });
     });
 
-    return next.handle();
+    next();
   }
 }

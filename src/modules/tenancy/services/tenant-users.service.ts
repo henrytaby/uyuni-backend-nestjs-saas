@@ -13,6 +13,25 @@ import {
 } from '../dto/tenant-user.dto';
 import { runInTenantTx } from '@infrastructure/prisma/extensions/tenant-scoped.extension';
 import { TenantContextService } from '@common/context/tenant-context';
+import { DataTableResponseDto } from '@common/dto/datatable-response.dto';
+import {
+  buildPageMeta,
+  clampPage,
+  clampPageSize,
+} from '@common/repository/pagination.util';
+
+export interface TenantUserListItem {
+  id: string;
+  tenantId: string;
+  userId: string;
+  role: string;
+  isActive: boolean;
+  joinedAt: Date;
+  createdAt: Date;
+  userEmail: string;
+  userFirstName: string | null;
+  userLastName: string | null;
+}
 
 @Injectable()
 export class TenantUsersService {
@@ -41,11 +60,15 @@ export class TenantUsersService {
           throw new NotFoundException('Tenant or plan not found');
         }
 
+        // Serialize membership creation per tenant with a transaction-scoped
+        // advisory lock. A row lock (FOR UPDATE) on the tenant would conflict
+        // with the FK key-share lock taken by the CDC audit insert on the same
+        // tenant row from a separate connection, causing a lock timeout.
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${tenantId}, 0))`;
         const countResult = await tx.$queryRaw<[{ count: number }]>`
-          SELECT count(*)::int as count 
-          FROM "TenantUser" 
-          WHERE tenant_id = ${tenantId}::uuid AND is_active = true 
-          FOR UPDATE
+          SELECT count(*)::int as count
+          FROM "tenant_users"
+          WHERE tenant_id = ${tenantId}::uuid AND is_active = true
         `;
         const activeUsersCount = countResult[0].count;
 
@@ -70,7 +93,7 @@ export class TenantUsersService {
     query: TenantUserQueryDto = {},
     role?: string,
     isActive?: boolean,
-  ) {
+  ): Promise<DataTableResponseDto<TenantUserListItem>> {
     const where: Record<string, unknown> = {};
     // Default to active memberships (contracts/tenant-users.md no explicit
     // default, but implicitly true; allow override)
@@ -99,12 +122,13 @@ export class TenantUsersService {
       ];
     }
 
+    const size = clampPageSize(query.pageSize);
+    const page = clampPage(query.page);
     const [data, total] = await Promise.all([
       this.prisma.tenantUser.findMany({
         where,
-        skip:
-          (query.page ?? 1) * (query.pageSize ?? 25) - (query.pageSize ?? 25),
-        take: query.pageSize ?? 25,
+        skip: (page - 1) * size,
+        take: size,
         include: {
           user: {
             select: {
@@ -133,7 +157,7 @@ export class TenantUsersService {
         userFirstName: tu.user.firstName,
         userLastName: tu.user.lastName,
       })),
-      total,
+      meta: buildPageMeta(total, page, size),
     };
   }
 

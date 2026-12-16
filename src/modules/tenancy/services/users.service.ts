@@ -7,7 +7,24 @@ import * as bcryptjs from 'bcryptjs';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TenantContextService } from '@common/context/tenant-context';
+import { DataTableResponseDto } from '@common/dto/datatable-response.dto';
+import {
+  buildPageMeta,
+  clampPage,
+  clampPageSize,
+} from '@common/repository/pagination.util';
 import { CreateUserDto, UpdateUserDto } from '../dto/user.dto';
+
+export interface UserListItem {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  isPlatformAdmin: boolean;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 const USER_PUBLIC_SELECT = {
   id: true,
@@ -51,7 +68,14 @@ export class UsersService {
     });
   }
 
-  async list(page = 1, pageSize = 25, searchTerm?: string, isActive?: boolean) {
+  async list(
+    page = 1,
+    pageSize = 25,
+    searchTerm?: string,
+    isActive?: boolean,
+  ): Promise<DataTableResponseDto<UserListItem>> {
+    const currentPage = clampPage(page);
+    const size = clampPageSize(pageSize);
     const where: Record<string, unknown> = {};
     // Default to active users (contracts/users.md no explicit default,
     // but implicitly true for platform view; allow override)
@@ -67,14 +91,14 @@ export class UsersService {
     const [data, total] = await Promise.all([
       this.prisma.user.findMany({
         where,
-        skip: (page - 1) * pageSize,
-        take: pageSize,
+        skip: (currentPage - 1) * size,
+        take: size,
         select: USER_PUBLIC_SELECT,
         orderBy: { createdAt: 'desc' },
       }),
       this.prisma.user.count({ where }),
     ]);
-    return { data, total };
+    return { data, meta: buildPageMeta(total, currentPage, size) };
   }
 
   async get(id: string) {

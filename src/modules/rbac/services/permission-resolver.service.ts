@@ -15,10 +15,8 @@ export class PermissionResolverService {
     userId: string,
     tenantId: string,
   ): Promise<Map<string, PermissionScope>> {
-    const tenantUser = await this.prisma.tenantUser.findUnique({
-      where: {
-        tenantId_userId: { tenantId, userId },
-      },
+    const tenantUser = await this.prisma.tenantUser.findFirst({
+      where: { tenantId, userId },
       include: {
         roleAssignments: {
           where: { isActive: true },

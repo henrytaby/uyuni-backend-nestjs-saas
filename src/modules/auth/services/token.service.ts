@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
+import { findUserMemberships } from './membership-query';
 import * as crypto from 'crypto';
 
 @Injectable()
@@ -58,11 +59,7 @@ export class TokenService {
     const tokenHash = this.hashToken(oldRefreshToken);
     const existingToken = await this.prisma.refreshToken.findFirst({
       where: { tokenHash },
-      include: {
-        user: {
-          include: { memberships: { include: { tenant: true } } },
-        },
-      },
+      include: { user: true },
     });
 
     if (!existingToken) {
@@ -82,9 +79,12 @@ export class TokenService {
     }
 
     // Determine roles/tenant from user
-    const activeMemberships = existingToken.user.memberships.filter(
-      (m: { isActive: boolean; tenant: { isActive: boolean } }) =>
-        m.isActive && m.tenant.isActive,
+    const memberships = await findUserMemberships(
+      this.prisma,
+      existingToken.user.id,
+    );
+    const activeMemberships = memberships.filter(
+      (m) => m.isActive && m.tenant.isActive,
     );
     let tenantId: string | undefined;
     let roles: string[] = [];

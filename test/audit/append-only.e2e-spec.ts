@@ -41,8 +41,9 @@ describe('Append-Only Protection (e2e)', () => {
         method: 'GET',
         route: '/test',
         statusCode: 200,
-        ipAddress: '127.0.0.1',
+        ip: '127.0.0.1',
         userAgent: 'test-agent',
+        requestId: 'test-request',
         durationMs: 10,
       },
     });
@@ -61,8 +62,9 @@ describe('Append-Only Protection (e2e)', () => {
         method: 'GET',
         route: '/test',
         statusCode: 200,
-        ipAddress: '127.0.0.1',
+        ip: '127.0.0.1',
         userAgent: 'test-agent',
+        requestId: 'test-request',
         durationMs: 10,
       },
     });
@@ -77,11 +79,12 @@ describe('Append-Only Protection (e2e)', () => {
   it('rejects updates to change_records via direct SQL', async () => {
     const record = await testDb.adminPrisma.changeRecord.create({
       data: {
-        tableName: 'users',
-        recordId: '123',
+        entityType: 'users',
+        entityId: '00000000-0000-0000-0000-000000000123',
         action: 'CREATE',
-        oldValues: {},
-        newValues: { id: '123' },
+        oldValue: {},
+        newValue: { id: '00000000-0000-0000-0000-000000000123' },
+        requestId: 'test-request',
       },
     });
 
@@ -95,11 +98,12 @@ describe('Append-Only Protection (e2e)', () => {
   it('rejects deletes to change_records via direct SQL', async () => {
     const record = await testDb.adminPrisma.changeRecord.create({
       data: {
-        tableName: 'users',
-        recordId: '123',
+        entityType: 'users',
+        entityId: '00000000-0000-0000-0000-000000000123',
         action: 'CREATE',
-        oldValues: {},
-        newValues: { id: '123' },
+        oldValue: {},
+        newValue: { id: '00000000-0000-0000-0000-000000000123' },
+        requestId: 'test-request',
       },
     });
 

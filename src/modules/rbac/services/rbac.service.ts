@@ -173,7 +173,7 @@ export class RbacService {
     });
   }
 
-  async deleteRole(id: string, tenantId: string) {
+  async deleteRole(id: string, tenantId: string, userId: string) {
     const role = await this.prisma.role.findFirst({
       where: { id, tenantId },
       include: { roleAssignments: true },
@@ -193,7 +193,7 @@ export class RbacService {
 
     return this.prisma.role.update({
       where: { id },
-      data: { isActive: false },
+      data: { isActive: false, deletedById: userId },
     });
   }
 

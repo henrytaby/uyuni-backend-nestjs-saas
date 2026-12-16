@@ -8,7 +8,10 @@ import { ConfigService } from '@nestjs/config';
 import { AppModule } from '@/app.module';
 import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter';
 import { TENANT_CONTEXT_SOURCE } from '@/common/context/tenant-context-source';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { testTenantContextSource } from './test-tenant-context-source';
+import { installTestJwtBridge } from './test-auth-bridge';
+import { grantTenancyPermissions } from './test-rbac.helper';
 import {
   setupTestDb,
   teardownTestDb,
@@ -31,12 +34,15 @@ describe('Context propagation e2e (US3)', () => {
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
     })
+      .overrideGuard(ThrottlerGuard)
+      .useValue({ canActivate: () => true })
       .overrideProvider(TENANT_CONTEXT_SOURCE)
       .useValue(testTenantContextSource)
       .compile();
 
     app = moduleFixture.createNestApplication();
     app.getHttpAdapter().getInstance() as Express;
+    installTestJwtBridge(app);
     app.use(helmet());
 
     app.useGlobalPipes(
@@ -87,6 +93,7 @@ describe('Context propagation e2e (US3)', () => {
 
       const res = await request(app.getHttpServer())
         .post('/tenancy/tenant-users')
+        .set('x-test-platform-admin', 'true')
         .set('x-test-tenant-id', tenantId)
         .set('x-test-user-id', userId)
         .send({ tenantId, userId, role: 'ADMIN' });
@@ -112,15 +119,30 @@ describe('Context propagation e2e (US3)', () => {
 
       await request(app.getHttpServer())
         .post('/tenancy/tenant-users')
+        .set('x-test-platform-admin', 'true')
         .set('x-test-tenant-id', tenantId)
         .set('x-test-user-id', userId)
         .send({ tenantId, userId, role: 'ADMIN' });
 
       await request(app.getHttpServer())
         .post('/tenancy/tenant-users')
+        .set('x-test-platform-admin', 'true')
         .set('x-test-tenant-id', tenant2.id)
         .set('x-test-user-id', user2.id)
         .send({ tenantId: tenant2.id, userId: user2.id, role: 'EMPLEADO' });
+
+      const mem1 = await testDb.adminPrisma.tenantUser.findFirst({
+        where: { tenantId, userId },
+      });
+      const mem2 = await testDb.adminPrisma.tenantUser.findFirst({
+        where: { tenantId: tenant2.id, userId: user2.id },
+      });
+      await grantTenancyPermissions(testDb.adminPrisma, mem1!.id, tenantId, [
+        'READ',
+      ]);
+      await grantTenancyPermissions(testDb.adminPrisma, mem2!.id, tenant2.id, [
+        'READ',
+      ]);
 
       const [res1, res2] = await Promise.all([
         request(app.getHttpServer())

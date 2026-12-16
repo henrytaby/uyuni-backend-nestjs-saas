@@ -15,6 +15,14 @@ const envSchema = z.object({
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   RATE_LIMIT_TTL: z.coerce.number().int().positive().default(60),
   RATE_LIMIT_LIMIT: z.coerce.number().int().positive().default(100),
+  RATE_LIMIT_DISABLED: z
+    .enum(['0', '1', 'true', 'false'])
+    .optional()
+    .default('false'),
+  ACCESS_LOG_ENABLED: z
+    .enum(['0', '1', 'true', 'false'])
+    .optional()
+    .default('true'),
   TRUST_PROXY: z.coerce.boolean().default(false),
   LOG_LEVEL: z
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace'])

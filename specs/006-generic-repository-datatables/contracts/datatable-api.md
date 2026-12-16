@@ -160,6 +160,8 @@ Authorization: Bearer eyJ...
 
 ## 5. Consumer Implementation Pattern
 
+> Note: `CatalogCategory` belongs to feature 007 and is used here only as an illustrative consumer. Feature 006 MUST include its own minimal test fixture entity for unit/e2e coverage.
+
 This section demonstrates how a specific domain module integrates the Generic Repository and DataTable pattern.
 
 ### Controller
@@ -167,10 +169,10 @@ This section demonstrates how a specific domain module integrates the Generic Re
 ```typescript
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
-import { RequirePermissions } from '../../../common/decorators/require-permissions.decorator.js';
+import { RequirePermissions } from '@common/decorators/require-permissions.decorator';
 import { PermissionAction } from '@prisma/client';
-import { DataTableRequestDto } from '../../../common/dto/datatable-request.dto.js';
-import { CatalogCategoryService } from './catalog-category.service.js';
+import { DataTableRequestDto } from '@common/dto/datatable-request.dto';
+import { CatalogCategoryService } from './catalog-category.service';
 
 @Controller('catalogs/categories')
 @ApiTags('Catalogs')
@@ -192,8 +194,8 @@ export class CatalogCategoryController {
 
 ```typescript
 import { Injectable } from '@nestjs/common';
-import { DataTableRequestDto } from '../../../common/dto/datatable-request.dto.js';
-import { CatalogCategoryRepository } from './catalog-category.repository.js';
+import { DataTableRequestDto } from '@common/dto/datatable-request.dto';
+import { CatalogCategoryRepository } from './catalog-category.repository';
 
 @Injectable()
 export class CatalogCategoryService {
@@ -209,9 +211,9 @@ export class CatalogCategoryService {
 
 ```typescript
 import { Injectable } from '@nestjs/common';
-import { TenantScopedRepository } from '../../../common/repository/tenant-scoped.repository.js';
-import { RepositoryConfig } from '../../../common/repository/repository-config.interface.js';
-import { PrismaService } from '../../../infrastructure/prisma/prisma.service.js';
+import { TenantScopedRepository } from '@common/repository/tenant-scoped.repository';
+import { RepositoryConfig } from '@common/repository/repository-config.interface';
+import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { CatalogCategory } from '@prisma/client';
 
 @Injectable()
@@ -233,3 +235,39 @@ export class CatalogCategoryRepository extends TenantScopedRepository<CatalogCat
   }
 }
 ```
+
+---
+
+## 6. Migrated Endpoints (`/tenancy/*`, T019)
+
+All pre-existing list endpoints were migrated from the legacy `{ data, total }`
+envelope to the standardized `DataTableResponseDto<T>` (`{ data, meta }`).
+They accept `DataTableRequestDto` query parameters (`page`, `pageSize`,
+`searchTerm`, plus the resource-specific filters below). `pageSize` is capped
+at 100 and `page` is normalized to `>= 1` via `pagination.util`.
+
+| Endpoint | RBAC | Resource-specific query params | Status |
+|---|---|---|---|
+| `GET /tenancy/tenants` | platform admin | `paymentState`, `isActive` | ✅ migrated |
+| `GET /tenancy/plans` | platform admin | — | ✅ migrated |
+| `GET /tenancy/users` | platform admin | `isActive` | ✅ migrated |
+| `GET /tenancy/tenant-users` | `tenancy:READ` | `tenantId`, `role`, `isActive` | ✅ migrated |
+
+Response body (all four):
+
+```json
+{
+  "data": [ /* items */ ],
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "pageSize": 25,
+    "totalPages": 1,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
+}
+```
+
+> Note: `GET /tenancy/users/me/tenants` is not a paginated DataTable endpoint
+> and keeps its `{ data, total }` shape.

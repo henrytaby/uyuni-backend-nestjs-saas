@@ -238,24 +238,65 @@ describe('Foundation e2e (spec 001)', () => {
     });
 
     test('rate limit returns 429 + Retry-After when threshold exceeded', async () => {
-      // T033: RATE_LIMIT_LIMIT is 5 in .env.test. Health endpoints are
-      // exempt (@SkipThrottle), so we hit /test-validation to trigger 429.
-      let got429 = false;
-      for (let i = 0; i < 10 && !got429; i++) {
-        const res = await request(server)
+      // Run against a dedicated app with a low limit so the main suite app
+      // (where RATE_LIMIT_DISABLED=1 in .env.test) is deterministic.
+      const previousDisabled = process.env.RATE_LIMIT_DISABLED;
+      const previousLimit = process.env.RATE_LIMIT_LIMIT;
+      const previousTtl = process.env.RATE_LIMIT_TTL;
+      process.env.RATE_LIMIT_DISABLED = '0';
+      process.env.RATE_LIMIT_LIMIT = '2';
+      process.env.RATE_LIMIT_TTL = '60';
+
+      const limitedModule = await Test.createTestingModule({
+        imports: [AppModule, ValidationTestModule],
+      })
+        .overrideProvider(ConfigService)
+        .useValue(
+          new ConfigService({
+            RATE_LIMIT_LIMIT: 2,
+            RATE_LIMIT_TTL: 60,
+            RATE_LIMIT_DISABLED: '0',
+          }),
+        )
+        .compile();
+
+      const limitedApp = limitedModule.createNestApplication();
+      limitedApp.useGlobalPipes(
+        new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }),
+      );
+      const limitedAdapterHost = limitedApp.get(HttpAdapterHost);
+      const limitedConfig = limitedApp.get(ConfigService);
+      limitedApp.useGlobalFilters(
+        new GlobalExceptionFilter(limitedAdapterHost, limitedConfig),
+      );
+      await limitedApp.init();
+      const limitedServer = limitedApp.getHttpServer();
+
+      try {
+        let got429 = false;
+        for (let i = 0; i < 10 && !got429; i++) {
+          const res = await request(limitedServer)
+            .post('/test-validation')
+            .send({ name: 'test' });
+          if (res.status === 429) got429 = true;
+        }
+        expect(got429).toBe(true);
+        const limited = await request(limitedServer)
           .post('/test-validation')
           .send({ name: 'test' });
-        if (res.status === 429) got429 = true;
-      }
-      expect(got429).toBe(true);
-      // The final 429 response must include a Retry-After header (T038)
-      const limited = await request(server)
-        .post('/test-validation')
-        .send({ name: 'test' });
-      if (limited.status === 429) {
+        expect(limited.status).toBe(429);
         expect(limited.headers['retry-after']).toBeDefined();
         const body = limited.body as ErrorBody;
         expect(body.statusCode).toBe(429);
+      } finally {
+        await limitedApp.close();
+        if (previousDisabled === undefined)
+          delete process.env.RATE_LIMIT_DISABLED;
+        else process.env.RATE_LIMIT_DISABLED = previousDisabled;
+        if (previousLimit === undefined) delete process.env.RATE_LIMIT_LIMIT;
+        else process.env.RATE_LIMIT_LIMIT = previousLimit;
+        if (previousTtl === undefined) delete process.env.RATE_LIMIT_TTL;
+        else process.env.RATE_LIMIT_TTL = previousTtl;
       }
     });
 

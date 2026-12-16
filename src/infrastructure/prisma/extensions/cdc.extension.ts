@@ -4,6 +4,7 @@ import { Logger } from '@nestjs/common';
 import { TenantContextService } from '@common/context/tenant-context';
 import { redactSensitiveFields } from '@common/utils/redact-sensitive-fields';
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { randomUUID } from 'node:crypto';
 
 const insideCdcTx = new AsyncLocalStorage<boolean>();
 
@@ -100,9 +101,11 @@ export function cdcExtension(
                     action: operation.toUpperCase(),
                     oldValue: oldValue ? (oldValue as any) : Prisma.DbNull,
                     newValue: newValue ? (newValue as any) : Prisma.DbNull,
-                    actorId,
-                    tenantId,
-                    requestId,
+                    requestId: requestId || randomUUID(),
+                    ...(actorId ? { actor: { connect: { id: actorId } } } : {}),
+                    ...(tenantId
+                      ? { tenant: { connect: { id: tenantId } } }
+                      : {}),
                   },
                 });
               } catch (e) {

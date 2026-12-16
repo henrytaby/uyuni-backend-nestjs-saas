@@ -6,7 +6,7 @@ import {
   Req,
   HttpCode,
   HttpStatus,
-  UseGuards,
+  Get,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Response } from 'express';
@@ -22,11 +22,10 @@ import { TenantContextDto } from '../dto/tenant-context.dto';
 import { Public } from '@common/decorators/public.decorator';
 import { BypassTenant } from '@common/decorators/bypass-tenant.decorator';
 import type { AuthenticatedRequest } from '@common/interfaces/authenticated-request.interface';
-import { ThrottlerGuard, Throttle } from '@nestjs/throttler';
+import { Throttle } from '@nestjs/throttler';
 
 @ApiTags('Authentication')
 @Controller('auth')
-@UseGuards(ThrottlerGuard)
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -86,6 +85,25 @@ export class AuthController {
     this.setRefreshTokenCookie(response, refreshToken);
 
     return { accessToken };
+  }
+
+  @Get('me')
+  @BypassTenant()
+  @ApiBearerAuth()
+  @ApiOperation({
+    summary: 'Get the authenticated user profile',
+    description:
+      'Returns identity information from the validated access token.',
+  })
+  @ApiResponse({ status: 200, description: 'Authenticated user profile.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  me(@Req() request: AuthenticatedRequest) {
+    return {
+      id: request.user.userId,
+      email: request.user.email,
+      tenantId: request.user.tenantId ?? null,
+      isPlatformAdmin: request.user.isPlatformAdmin ?? false,
+    };
   }
 
   @Post('logout')

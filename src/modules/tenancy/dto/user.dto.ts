@@ -7,6 +7,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { BooleanQueryParam } from '@common/decorators/boolean-query-param.decorator';
 import { DataTableRequestDto } from './plan.dto';
 
 export class CreateUserDto {
@@ -76,4 +77,8 @@ export class UserResponseDto {
  * from DataTableRequestDto — no additional filters needed for the platform-
  * admin user list endpoint (contracts/users.md).
  */
-export class UserQueryDto extends DataTableRequestDto {}
+export class UserQueryDto extends DataTableRequestDto {
+  @ApiPropertyOptional({ description: 'Include/exclude inactive users' })
+  @BooleanQueryParam()
+  isActive?: boolean;
+}

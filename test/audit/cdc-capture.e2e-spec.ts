@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { AppModule } from '@/app.module';
+import { PrismaService } from '@/infrastructure/prisma/prisma.service';
 import {
   setupTestDb,
   teardownTestDb,
@@ -11,6 +12,7 @@ import {
 describe('CDC Capture (e2e)', () => {
   let app: INestApplication;
   let testDb: TestDb;
+  let prisma: PrismaService;
 
   beforeAll(async () => {
     testDb = await setupTestDb();
@@ -24,6 +26,7 @@ describe('CDC Capture (e2e)', () => {
     app = moduleFixture.createNestApplication();
     app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
     await app.init();
+    prisma = app.get(PrismaService);
   });
 
   afterAll(async () => {
@@ -37,7 +40,7 @@ describe('CDC Capture (e2e)', () => {
 
   it('captures CREATE, UPDATE, and DELETE actions for a domain entity', async () => {
     // CREATE
-    const plan = await testDb.adminPrisma.plan.create({
+    const plan = await prisma.plan.create({
       data: {
         name: 'CDC Test Plan',
         tierLevel: 1,
@@ -55,7 +58,7 @@ describe('CDC Capture (e2e)', () => {
     expect((createRecords[0].newValue as any).name).toBe('CDC Test Plan');
 
     // UPDATE
-    await testDb.adminPrisma.plan.update({
+    await prisma.plan.update({
       where: { id: plan.id },
       data: { name: 'Updated CDC Test Plan' },
     });
@@ -70,7 +73,7 @@ describe('CDC Capture (e2e)', () => {
     );
 
     // DELETE
-    await testDb.adminPrisma.plan.delete({
+    await prisma.plan.delete({
       where: { id: plan.id },
     });
 

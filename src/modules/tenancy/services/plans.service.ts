@@ -4,11 +4,30 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
+import { DataTableResponseDto } from '@common/dto/datatable-response.dto';
+import {
+  buildPageMeta,
+  clampPage,
+  clampPageSize,
+} from '@common/repository/pagination.util';
 import {
   CreatePlanDto,
   UpdatePlanDto,
   DataTableRequestDto,
 } from '../dto/plan.dto';
+
+export interface PlanListItem {
+  id: string;
+  name: string;
+  tierLevel: number;
+  maxUsers: number;
+  storageLimit: number;
+  moduleAccess: unknown;
+  price: number | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 @Injectable()
 export class PlansService {
@@ -25,7 +44,7 @@ export class PlansService {
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
-  }) {
+  }): PlanListItem {
     return {
       ...plan,
       storageLimit: Number(plan.storageLimit),
@@ -47,7 +66,12 @@ export class PlansService {
     return this.serializePlan(plan);
   }
 
-  async list(query: DataTableRequestDto = {}, isActive?: boolean) {
+  async list(
+    query: DataTableRequestDto = {},
+    isActive?: boolean,
+  ): Promise<DataTableResponseDto<PlanListItem>> {
+    const size = clampPageSize(query.pageSize);
+    const page = clampPage(query.page);
     const where: Record<string, unknown> = {};
     // Default to active plans (contracts/plans.md:84 — isActive defaults true)
     where.isActive = isActive ?? true;
@@ -58,15 +82,15 @@ export class PlansService {
     const [data, total] = await Promise.all([
       this.prisma.plan.findMany({
         where,
-        skip: ((query.page ?? 1) - 1) * (query.pageSize ?? 25),
-        take: query.pageSize ?? 25,
+        skip: (page - 1) * size,
+        take: size,
         orderBy: { tierLevel: 'asc' },
       }),
       this.prisma.plan.count({ where }),
     ]);
     return {
       data: data.map((p) => this.serializePlan(p)),
-      total,
+      meta: buildPageMeta(total, page, size),
     };
   }
 

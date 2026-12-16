@@ -9,7 +9,7 @@ This is an INFRASTRUCTURE feature — it does NOT define new database models/tab
 | Field | Type | Required | Validation | Description |
 |---|---|---|---|---|
 | `page` | `number` | No | `@IsOptional()`, `@Type(() => Number)`, `@IsInt()`, `@Min(1)` | Page number, default 1, min 1, integer |
-| `pageSize` | `number` | No | `@IsOptional()`, `@Type(() => Number)`, `@IsInt()`, `@Min(1)`, `@Max(100)` | Items per page, default 25, min 1, max 100, integer |
+| `pageSize` | `number` | No | `@IsOptional()`, `@Type(() => Number)`, `@IsInt()`, `@Min(1)` | Items per page, default 25, min 1. El tope (100/personalizado) se aplica en el repositorio vía `Math.min` (FR-008), no como rechazo de validación |
 | `sortField` | `string` | No | `@IsOptional()`, `@IsString()` | Single sort field name |
 | `sortOrder` | `'asc' \| 'desc'` | No | `@IsOptional()`, `@IsIn(['asc', 'desc'])` | Sort direction, default 'desc' |
 | `sort` | `string` | No | `@IsOptional()`, `@IsString()`, `@MaxLength(2000)` | JSON array of `{ field: string, order: 'asc' \| 'desc' }` for multi-column sort, max 3 (validated as JSON in repository) |

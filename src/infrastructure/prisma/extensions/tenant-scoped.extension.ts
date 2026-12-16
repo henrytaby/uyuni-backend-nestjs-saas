@@ -1,9 +1,25 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-return, @typescript-eslint/no-unsafe-call */
 import { AsyncLocalStorage } from 'node:async_hooks';
-import { UnauthorizedException } from '@nestjs/common';
+import {
+  InternalServerErrorException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { TenantContextService } from '@common/context/tenant-context';
 import { convertToSoftDelete } from '@common/utils/soft-delete';
+import { NULLABLE_TENANT_MODELS } from './tenant-scoped-models';
+
+/**
+ * Model names that declare a `tenant_id` column in the Prisma schema.
+ * Derived from the DMMF so that adding a new tenant-scoped model without
+ * registering it in `TENANT_SCOPED_MODELS` is caught (fail-closed) instead of
+ * silently bypassing tenant isolation.
+ */
+const TENANT_FIELD_MODELS: ReadonlySet<string> = new Set(
+  Prisma.dmmf.datamodel.models
+    .filter((model) => model.fields.some((field) => field.name === 'tenantId'))
+    .map((model) => model.name),
+);
 
 /**
  * Per-request flag indicating the current async context is already running
@@ -53,6 +69,18 @@ export function tenantScopedExtension(
         $allModels: {
           async $allOperations({ model, operation, args, query }) {
             if (!model || !tenantScopedModels.has(model)) {
+              // Fail closed: a model that has a tenant_id column but is not
+              // registered in TENANT_SCOPED_MODELS would otherwise bypass
+              // tenant isolation entirely (cross-tenant leak).
+              if (
+                model &&
+                TENANT_FIELD_MODELS.has(model) &&
+                !NULLABLE_TENANT_MODELS.has(model)
+              ) {
+                throw new InternalServerErrorException(
+                  `Model "${model}" has a tenant_id column but is not registered in TENANT_SCOPED_MODELS. Refusing to run fail-open.`,
+                );
+              }
               return query(args);
             }
 
@@ -101,6 +129,15 @@ export function tenantScopedExtension(
                 userId,
                 scopeFilter,
               );
+            }
+
+            // `includeDeleted` is a synthetic repository-level flag, not a
+            // Prisma field. Always strip it from read args so the platform-admin
+            // bypass path does not forward it to Prisma.
+            if (isRead && 'includeDeleted' in modifiedArgs) {
+              const cleanArgs = { ...modifiedArgs };
+              delete cleanArgs.includeDeleted;
+              modifiedArgs = cleanArgs;
             }
 
             // Re-entry guard: already inside the tenant transaction that

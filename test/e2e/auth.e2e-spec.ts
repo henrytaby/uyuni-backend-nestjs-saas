@@ -176,6 +176,7 @@ describe('AuthModule (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/auth/logout')
+      .set('Authorization', `Bearer ${loginRes.body.accessToken as string}`)
       .set('Cookie', cookies)
       .expect(200);
 

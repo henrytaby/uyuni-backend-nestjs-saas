@@ -1,6 +1,10 @@
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
-import { setupTestDb, type TestDb } from './test-container.helper';
+import {
+  setupTestDb,
+  teardownTestDb,
+  type TestDb,
+} from './test-container.helper';
 
 describe('RLS secondary defense e2e (US3)', () => {
   let prisma: PrismaClient;
@@ -15,7 +19,7 @@ describe('RLS secondary defense e2e (US3)', () => {
 
   afterAll(async () => {
     if (prisma) await prisma.$disconnect();
-    await testDb.close();
+    await teardownTestDb(testDb);
   });
 
   test('querying TenantUser without SET LOCAL app.tenant_id returns no rows (RLS blocks)', async () => {

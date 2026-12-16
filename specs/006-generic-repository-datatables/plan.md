@@ -19,7 +19,7 @@ isolation, soft-delete enforcement, and audit column injection.
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.x strict (ESM with `.js` import extensions)
+**Language/Version**: TypeScript 5.x strict (imports WITHOUT file extensions; use aliases `@common`, `@infrastructure`, `@modules`, `@/*`)
 
 **Framework**: NestJS 11.x — Feature Module architecture with global guards/interceptors
 
@@ -37,7 +37,7 @@ isolation, soft-delete enforcement, and audit column injection.
 
 **Performance Goals**: <500ms for paginated queries on 100K-record tables; <1s for global search on 100K records
 
-**Constraints**: Max page size capped at 100; multi-column sort limited to 3 columns; all queries must run within tenant-scoped interactive transactions
+**Constraints**: Max page size capped at 100; multi-column sort limited to 3 columns; all queries must run within tenant-scoped interactive transactions; tenant-scoped models MUST be registered and the extension MUST fail closed (throw) for unregistered tenant-scoped models
 
 **Coding Rules**: Enforce no `.js` extensions in imports. Prevent "Relative Path Hell" by strictly using path aliases (`@common`, `@infrastructure`, `@modules`) for any cross-boundary imports (including test files).
 
@@ -50,8 +50,8 @@ isolation, soft-delete enforcement, and audit column injection.
 
 | Principle | Status | Notes |
 |---|---|---|
-| I. Strict Multi-Tenant Isolation | ⚠️ CONDITIONAL | Repository delegates to existing `tenant-scoped.extension.ts`. **CRITICAL**: Developer must explicitly register domain models in `TENANT_SCOPED_MODELS`, otherwise isolation will fail silently. |
-| II. Granular RBAC | ✅ PASS | Ownership scoping (`ANY`/`OWN`) leverages existing `OwnershipScopeInterceptor` which mutates `TenantContext.scopeFilter`. The tenant-scoped extension reads this to inject `createdById` filter. Repository does not duplicate this logic. |
+| I. Strict Multi-Tenant Isolation | ✅ PASS | Repository delegates to existing `tenant-scoped.extension.ts`. The fail-open bypass for unregistered models is eliminated by T011a: the extension MUST fail closed (throw when a model with `tenant_id` is queried/written but is not in `TENANT_SCOPED_MODELS`) or a startup assertion MUST verify every tenant-scoped model is registered. |
+| II. Granular RBAC | ✅ PASS | Ownership scoping (`ANY`/`OWN`) leverages existing `OwnershipScopeInterceptor` which mutates `TenantContext.scopeFilter`. The tenant-scoped extension reads this to inject `createdById` filter. Repository does not duplicate this logic. (Spec note: `scopeFilter` is the concrete implementation of the constitution's `scope_all` concept.) |
 | III. Subscription-Driven Feature Gating | ✅ N/A | Infrastructure module — not a gated domain feature. Available to all plan tiers. |
 | IV. Immutable Audit Trail | ✅ PASS | Audit columns (`createdById`, `updatedById`) auto-injected by `audit-columns.extension.ts`. Soft-delete (`isActive=false`) enforced by `tenant-scoped.extension.ts`. No manual audit logic needed. |
 | V. API-First Modular Architecture | ✅ PASS | **This feature implements and updates** the constitution's mandate: All list endpoints MUST accept a standardized `DataTableRequestDto` and return `{ data: T[], meta: DataTableMetaDto }`. (Note: This updates the old `{data, total}` signature to support advanced metadata). |
@@ -85,14 +85,15 @@ src/
 │   │   ├── tenant-scoped.repository.ts # Abstract generic repository
 │   │   ├── repository-config.interface.ts # Per-entity config interface
 │   │   └── index.ts                    # Barrel export
-│   └── decorators/
-│       └── allow-include-deleted.decorator.ts # @AllowIncludeDeleted decorator
+│   ├── decorators/
+│   │   └── allow-include-deleted.decorator.ts # @AllowIncludeDeleted decorator
 │   └── interceptors/
 │       └── include-deleted.interceptor.ts # Strips parameter if no permission
 ├── infrastructure/
-│   └── prisma/                         # Existing — no modifications needed
+│   └── prisma/                         # Existing — extended for fail-closed enforcement (T011a)
 │       └── extensions/
-│           └── tenant-scoped.extension.ts # Already handles isActive, scopeFilter
+│           ├── tenant-scoped.extension.ts # Handles isActive, scopeFilter; fail-closed for unregistered models
+│           └── tenant-scoped-models.ts    # Registry of tenant-scoped models
 └── modules/
     └── [domain-module]/                # Consumer pattern example
         ├── repositories/
@@ -114,7 +115,7 @@ test/
 **Structure Decision**: Infrastructure module within existing `src/common/` directory.
 No new NestJS module needed — the abstract repository and DTOs are pure utilities
 importable by any domain module. The DTOs replace the existing `DataTableRequestDto`
-in `src/modules/tenancy/dto/plan.dto.ts` (which will be refactored to import from
+in `src/modules/tenancy/dto/plan.dto.ts` (which will be refactored to re-export from
 the common location).
 
 ## Complexity Tracking

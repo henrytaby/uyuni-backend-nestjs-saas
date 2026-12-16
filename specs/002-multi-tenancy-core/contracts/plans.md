@@ -97,11 +97,18 @@ List all plans.
       "isActive": true
     }
   ],
-  "total": 2
+  "meta": {
+    "total": 2,
+    "page": 1,
+    "pageSize": 25,
+    "totalPages": 1,
+    "hasNextPage": false,
+    "hasPreviousPage": false
+  }
 }
 ```
 
-_(Divergence Note: Spec 002 returns `{ data, total }` based on early design. Spec 006 standardizes all list endpoints to `{ data, meta }`. This discrepancy is accepted for 002 and will be migrated in 006)._
+_(Migrated by Spec 006 / T019: the response envelope is now `{ data, meta }` (DataTableResponseDto<T>) instead of the legacy `{ data, total }`)._
 
 ---
 

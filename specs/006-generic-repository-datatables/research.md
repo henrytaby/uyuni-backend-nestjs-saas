@@ -48,8 +48,8 @@
 - **Rationale**: Prevents excessive database load and memory consumption from malicious or poorly constructed requests, while leaving an escape hatch for special cases.
 
 ### 10. Existing DataTableRequestDto Migration
-- **Decision**: Create the new DTO in `src/common/dto/`. Update existing queries (like `TenantQueryDto`, `UserQueryDto`, `TenantUserQueryDto`) to extend from this new location. The old DTO file will be kept for backward compatibility during the transitional period.
-- **Rationale**: Allows for a gradual migration path without introducing immediate breaking changes across the codebase.
+- **Decision**: Create the new DTO in `src/common/dto/`. Update existing queries (like `TenantQueryDto`, `UserQueryDto`, `TenantUserQueryDto`) to extend from this new location. The old DTO in `src/modules/tenancy/dto/plan.dto.ts` will be refactored to (re)export from the common location (replacement, not parallel duplication); no `.js` extensions and only path aliases are used.
+- **Rationale**: Maintains a single source of truth (constitution mandates one DTO) and avoids drift between two DTO definitions.
 
 ## Summary of Resolved Decisions
 

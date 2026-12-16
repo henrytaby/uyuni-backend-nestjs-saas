@@ -12,6 +12,8 @@ import { GlobalExceptionFilter } from '@/common/filters/global-exception.filter'
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { TENANT_CONTEXT_SOURCE } from '@/common/context/tenant-context-source';
 import { testTenantContextSource } from './test-tenant-context-source';
+import { installTestJwtBridge } from './test-auth-bridge';
+import { grantTenancyPermissions } from './test-rbac.helper';
 import {
   setupTestDb,
   teardownTestDb,
@@ -38,6 +40,7 @@ describe('Tenancy Membership Revocation e2e (US2)', () => {
 
     app = moduleFixture.createNestApplication();
     app.getHttpAdapter().getInstance() as Express;
+    installTestJwtBridge(app);
     app.use(helmet());
     server = app.getHttpServer();
 
@@ -113,7 +116,7 @@ describe('Tenancy Membership Revocation e2e (US2)', () => {
           'x-test-tenant-id': tenantId,
           'x-test-user-id': user2.id,
         })
-        .send({ userId: user2.id, role: 'EMPLEADO' });
+        .send({ tenantId, userId: user2.id, role: 'EMPLEADO' });
 
       expect(res.status).toBe(403);
     });
@@ -153,12 +156,18 @@ describe('Tenancy Membership Revocation e2e (US2)', () => {
         },
       });
 
-      await testDb.adminPrisma.tenantUser.create({
+      const memA = await testDb.adminPrisma.tenantUser.create({
         data: { tenantId: tenantA.id, userId: userMulti.id, role: 'ADMIN' },
       });
-      await testDb.adminPrisma.tenantUser.create({
+      const memB = await testDb.adminPrisma.tenantUser.create({
         data: { tenantId: tenantB.id, userId: userMulti.id, role: 'EMPLEADO' },
       });
+      await grantTenancyPermissions(testDb.adminPrisma, memA.id, tenantA.id, [
+        'READ',
+      ]);
+      await grantTenancyPermissions(testDb.adminPrisma, memB.id, tenantB.id, [
+        'READ',
+      ]);
 
       // Verify A
       const resA = await request(server).get('/tenancy/tenant-users').set({

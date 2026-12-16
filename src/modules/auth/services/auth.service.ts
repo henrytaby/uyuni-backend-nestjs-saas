@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '@infrastructure/prisma/prisma.service';
 import { TokenService } from './token.service';
+import { findUserMemberships } from './membership-query';
 import { LockoutService } from './lockout.service';
 import { LoginDto } from '../dto/login.dto';
 import * as bcrypt from 'bcryptjs';
@@ -22,11 +23,6 @@ export class AuthService {
 
     const user = await this.prisma.user.findFirst({
       where: { email },
-      include: {
-        memberships: {
-          include: { tenant: true },
-        },
-      },
     });
 
     if (!user || !user.isActive) {
@@ -47,8 +43,10 @@ export class AuthService {
 
     await this.lockoutService.resetFailedAttempts(user.id);
 
-    const activeMemberships =
-      user.memberships?.filter((m) => m.isActive && m.tenant.isActive) || [];
+    const memberships = await findUserMemberships(this.prisma, user.id);
+    const activeMemberships = memberships.filter(
+      (m) => m.isActive && m.tenant.isActive,
+    );
     let initialTenantId: string | undefined;
     let initialRoles: string[] = [];
 
@@ -103,8 +101,8 @@ export class AuthService {
     email: string,
     targetTenantId: string,
   ) {
-    const membership = await this.prisma.tenantUser.findUnique({
-      where: { tenantId_userId: { tenantId: targetTenantId, userId } },
+    const membership = await this.prisma.tenantUser.findFirst({
+      where: { tenantId: targetTenantId, userId },
       include: { tenant: true, user: true },
     });
 

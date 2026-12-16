@@ -14,6 +14,8 @@ import { setupTestDb, teardownTestDb, TestDb } from './test-container.helper';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import { TENANT_CONTEXT_SOURCE } from '@/common/context/tenant-context-source';
 import { testTenantContextSource } from './test-tenant-context-source';
+import { installTestJwtBridge } from './test-auth-bridge';
+import { grantTenancyPermissions } from './test-rbac.helper';
 import { TenantContextService } from '@/common/context/tenant-context';
 
 describe('Tenancy anti-leakage e2e (US1 - FR-009/SC-001 CI gate)', () => {
@@ -44,6 +46,7 @@ describe('Tenancy anti-leakage e2e (US1 - FR-009/SC-001 CI gate)', () => {
 
     app = moduleFixture.createNestApplication();
     app.getHttpAdapter().getInstance() as Express;
+    installTestJwtBridge(app);
     app.use(helmet());
     server = app.getHttpServer();
 
@@ -115,7 +118,7 @@ describe('Tenancy anti-leakage e2e (US1 - FR-009/SC-001 CI gate)', () => {
       });
       userBId = userB.id;
 
-      await seed.tenantUser.create({
+      const memA = await seed.tenantUser.create({
         data: { tenantId: tenantAId, userId: userAId, role: 'ADMIN' },
       });
 
@@ -123,6 +126,15 @@ describe('Tenancy anti-leakage e2e (US1 - FR-009/SC-001 CI gate)', () => {
         data: { tenantId: tenantBId, userId: userBId, role: 'ADMIN' },
       });
       membershipBId = memB.id;
+
+      // Non-platform-admin access to /tenancy/tenant-users is gated by
+      // PermissionsGuard (RBAC). Grant the tenant memberships the permissions
+      // each scenario exercises.
+      await grantTenancyPermissions(seed, memA.id, tenantAId, [
+        'READ',
+        'CREATE',
+      ]);
+      await grantTenancyPermissions(seed, memB.id, tenantBId, ['READ']);
     });
   });
 
@@ -134,6 +146,9 @@ describe('Tenancy anti-leakage e2e (US1 - FR-009/SC-001 CI gate)', () => {
         .set('x-test-user-id', userAId);
 
       expect(res.status).toBe(200);
+      expect(res.body.meta).toBeDefined();
+      expect(res.body.total).toBeUndefined();
+      expect(res.body.meta.total).toBeGreaterThanOrEqual(1);
       const tenantIds = res.body.data.map(
         (tu: { tenantId: string }) => tu.tenantId,
       );

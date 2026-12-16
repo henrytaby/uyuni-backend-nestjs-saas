@@ -4,6 +4,7 @@ import {
   TENANT_CONTEXT_SOURCE,
   type TenantContextSource,
 } from './tenant-context-source';
+import type { TenantContext } from './tenant-context';
 import type { Request, Response, NextFunction } from 'express';
 
 @Injectable()
@@ -19,11 +20,23 @@ export class TenantContextMiddleware implements NestMiddleware {
     next: NextFunction,
   ): void {
     const ctx = this.source(req);
-    const store = {
+
+    // Expose the context lazily. Middleware runs before the global
+    // JwtAuthGuard, so `req.user` (and therefore the tenant source) is not
+    // populated yet at this point. Reading the values on demand — after the
+    // guard has attached `req.user` — keeps tenant/platform-admin context
+    // correct for guards, interceptors and handlers.
+    const store: TenantContext = {
       requestId: req.id ?? '',
-      tenantId: ctx.tenantId,
-      userId: ctx.userId,
-      isPlatformAdmin: ctx.isPlatformAdmin,
+      get tenantId() {
+        return ctx.tenantId;
+      },
+      get userId() {
+        return ctx.userId;
+      },
+      get isPlatformAdmin() {
+        return ctx.isPlatformAdmin;
+      },
     };
 
     requestContextStorage.run(store, () => next());

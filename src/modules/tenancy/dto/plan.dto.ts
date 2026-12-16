@@ -10,7 +10,6 @@ import {
   ArrayUnique,
 } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import { MODULE_ACCESS } from './constants';
 
 export class CreatePlanDto {
@@ -99,29 +98,9 @@ export class PlanResponseDto {
   @ApiProperty() updatedAt!: Date;
 }
 
-/** Base DataTable query DTO shared across all entity endpoints. */
-export class DataTableRequestDto {
-  @ApiPropertyOptional({ default: 1 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  page?: number = 1;
-
-  @ApiPropertyOptional({ default: 25 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(100)
-  pageSize?: number = 25;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  @IsString()
-  searchTerm?: string;
-
-  @ApiPropertyOptional()
-  @IsOptional()
-  isActive?: boolean;
-}
+/**
+ * Re-exported for backward compatibility. The canonical definition now lives
+ * in `@common/dto/datatable-request.dto` so that every list endpoint shares a
+ * single DataTable request DTO (FR-010, SC-002).
+ */
+export { DataTableRequestDto } from '@common/dto/datatable-request.dto';

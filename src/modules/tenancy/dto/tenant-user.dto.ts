@@ -1,5 +1,6 @@
 import { IsUUID, IsIn, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { BooleanQueryParam } from '@common/decorators/boolean-query-param.decorator';
 import { TENANT_ROLES } from './constants';
 import { DataTableRequestDto } from './plan.dto';
 
@@ -78,4 +79,8 @@ export class TenantUserQueryDto extends DataTableRequestDto {
   @IsOptional()
   @IsString()
   role?: string;
+
+  @ApiPropertyOptional({ description: 'Include/exclude inactive memberships' })
+  @BooleanQueryParam()
+  isActive?: boolean;
 }

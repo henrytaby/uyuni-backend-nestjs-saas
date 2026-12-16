@@ -148,8 +148,8 @@ it is rejected.
 
 - Search term contains special SQL characters — MUST be safely handled
   via parameterized queries; no raw string interpolation.
-- Page size exceeds a maximum threshold (e.g., 100) — MUST be capped at
-  the maximum to prevent excessive memory usage.
+- Page size exceeds the maximum threshold defined in FR-008 — MUST be
+  capped at that maximum to prevent excessive memory usage.
 - Sort field is not a valid column — MUST return a validation error
   listing the allowed sort fields.
 - Concurrent count and data queries — MUST be consistent (same total count
@@ -157,7 +157,7 @@ it is rejected.
 - Filter field is a relation field (e.g., categoryId) — MUST be supported if defined as a scalar foreign key (flat field). Nested relation queries (e.g., filtering on `category.name`) are OUT OF SCOPE for v1 MVP.
 - Soft-deleted records (is_active=false) — MUST be excluded from all list
   queries by default. Auditors MAY include them via an explicit
-  include_deleted=true parameter. This MUST be architecturally enforced via
+  `includeDeleted=true` parameter. This MUST be architecturally enforced via
   an `IncludeDeletedInterceptor` that strips the parameter if the user lacks
   the `audit:read` permission, preventing developers from accidentally leaking
   soft-deleted records.
@@ -181,14 +181,19 @@ it is rejected.
   fields using case-insensitive partial matching (OR logic across fields).
 - **FR-006**: System MUST automatically enforce tenant isolation in all
   queries via the existing tenant-scoped infrastructure (tenant_id
-  injection from TenantContext). *Note: The developer MUST explicitly register the entity in `TENANT_SCOPED_MODELS` for this to take effect.*
+  injection from TenantContext). *Note: The developer MUST explicitly register the entity in `TENANT_SCOPED_MODELS` for this to take effect. To prevent a fail-open bypass, the tenant-scoped extension MUST fail closed for unregistered tenant-scoped models (see plan T011a).*
 - **FR-007**: System MUST automatically enforce ownership scoping via the
   existing RBAC scopeFilter from TenantContext. When scopeFilter is 'ANY',
   all tenant records are returned. When scopeFilter is 'OWN', only records
   created by the requesting user are returned. This leverages the existing
   OwnershipScopeInterceptor and tenant-scoped extension from 004-rbac.
-- **FR-008**: System MUST cap the maximum page size to prevent excessive
-  resource consumption (default cap: 100, configurable per entity).
+  *(Note: `scopeFilter` ANY/OWN is the concrete implementation of the
+  constitution's `scope_all` concept.)*
+- **FR-008**: System MUST cap the requested `pageSize` to the maximum allowed
+  (default 100, configurable per entity via `config.maxPageSize`). The cap
+  MUST be applied in the repository (`Math.min(dto.pageSize, config.maxPageSize ?? 100)`),
+  NOT as a validation rejection, so that a request with `pageSize` above the
+  cap returns capped data instead of a 400.
 - **FR-009**: System MUST validate sort fields against an allowed list per
   entity to prevent invalid or malicious sort parameters.
 - **FR-010**: The DataTableRequestDto and DataTableResponseDto MUST be
@@ -203,15 +208,15 @@ it is rejected.
 - **FR-013**: The generic repository MUST support a declarative include
   configuration per entity, defining which relations are eagerly loaded
   in list queries. This prevents N+1 query problems and is configured
-  once in the repository definition, not in each Controller call.
+  once in the repository definition, not in each Controller call. The
+  repository MUST ensure `config.includes` is passed to the underlying
+  Prisma `findMany` call to eagerly load relations. *(FR-015 merged here.)*
 - **FR-014**: System MUST exclude soft-deleted records (is_active=false)
   from all list queries by default. Auditors MAY request inclusion via
-  an explicit include_deleted=true query parameter. To enforce this architecturally,
+  an explicit includeDeleted=true query parameter. To enforce this architecturally,
   an `IncludeDeletedInterceptor` MUST strip this parameter from the request
   unless the route is decorated with `@AllowIncludeDeleted()` AND the user
   has the `audit:read` permission.
-- **FR-015**: The repository MUST ensure `config.includes` is successfully
-  passed to the underlying Prisma `findMany` call to eagerly load relations.
 
 ### Non-Functional Requirements
 
@@ -222,16 +227,21 @@ it is rejected.
   tables, trigram indexes SHOULD be considered.
 - **NFR-003**: The generic repository MUST add zero boilerplate for new
   domain modules — a developer defines only the entity's searchable fields,
-  filterable fields, sortable fields, and default includes.
+  filterable fields, sortable fields, and default includes. *(Verifiable via SC-001.)*
+- **NFR-004** _(constitution v1.3.0)_: All TypeScript files MUST avoid
+  "Relative Path Hell" by using path aliases (`@common`, `@infrastructure`,
+  `@modules`, `@/*`) for cross-boundary imports. Furthermore, `.js`
+  extensions MUST NOT be used in import statements.
 
 ### Key Entities
 
 - **DataTableRequestDto**: Standardized request DTO. Attributes: page
-  (number, default 1), pageSize (number, default 25, max 100),
-  sortField (string, optional), sortOrder ('asc'|'desc', default 'desc'),
-  sort (array of {field, order}, optional, max 3),
+  (number, default 1), pageSize (number, default 25, max 100, enforced in
+  the repository via FR-008), sortField (string, optional),
+  sortOrder ('asc'|'desc', default 'desc'),
+  sort (JSON string of an array of {field, order}, optional, max 3),
   searchTerm (string, optional),
-  filters (object mapping field names to filter conditions, optional).
+  filters (JSON string of an object `{ field: { operator: value } }`, optional).
 - **DataTableResponseDto<T>**: Standardized response. Attributes:
   data (array of T),
   meta: { total (number), page (number), pageSize (number),
@@ -239,13 +249,7 @@ it is rejected.
 - **RepositoryConfig**: Per-entity configuration. Attributes:
   searchableFields (string[]), filterableFields (string[]),
   sortableFields (string[]), defaultSort ({field, order}),
-  includes (relation names to eagerly load).
-
-
-
-### Non-Functional Requirements (Code Quality)
-
-- **NFR-001** _(constitution v1.3.1)_ : All TypeScript files MUST avoid "Relative Path Hell" by using path aliases (`@common`, `@infrastructure`, `@modules`, `@/*`) for cross-boundary imports. Furthermore, `.js` extensions MUST NOT be used in import statements.
+  includes (Prisma include object: `Record<string, boolean | object>`).
 
 ## Success Criteria *(mandatory)*
 

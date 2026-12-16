@@ -31,7 +31,11 @@ export class PrismaService
     @Inject(TENANT_SCOPED_MODELS)
     tenantScopedModels: ReadonlySet<string>,
   ) {
-    const url = configService.get<string>('DATABASE_URL');
+    // Prefer the live process env at construction time. This keeps behavior
+    // identical in production (env vars are the source of truth) while letting
+    // tests point at an isolated database after ConfigModule has been imported.
+    const url =
+      process.env.DATABASE_URL ?? configService.get<string>('DATABASE_URL');
     const adapter = new PrismaPg({ connectionString: url });
     super({ adapter });
     const models = tenantScopedModels ?? DEFAULT_TENANT_SCOPED_MODELS;
