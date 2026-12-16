@@ -12,7 +12,7 @@ performance. Aplica al estado actual del repo (`NestJS 11 + Prisma 7 + PostgreSQ
 
 ## 1. Prerrequisitos
 
-- Node.js 20+ (verificado con v22).
+- Node.js **22** (fijado en `.nvmrc`; `engines` en `package.json` es `>=22 <23`). Con `nvm`: `nvm use`.
 - PostgreSQL accesible (verificado con 14.25 en `localhost:5432`).
 - `psql` en el PATH (el harness e2e lo usa para crear/borrar BD y roles).
 - npm.
@@ -32,9 +32,14 @@ El proyecto lee `.env` (vía `ConfigModule` y `prisma.config.ts`). Ejemplo míni
 | `PORT` | no | `3000` |
 | `NODE_ENV` | no | `development` |
 | `RATE_LIMIT_TTL` / `RATE_LIMIT_LIMIT` | no | `60` / `100` |
+| `RATE_LIMIT_DISABLED` | no | `false` (`0/1/true/false`) |
+| `ACCESS_LOG_ENABLED` | no | `true` (`0/1/true/false`) |
 
-`.env.test` (usado por los e2e) define `NODE_ENV=test`, una `DATABASE_URL` de
-referencia y `RATE_LIMIT_LIMIT=5` **a propósito** para poder probar el 429.
+`.env.test` (usado por los e2e, **ignorado por git**) desactiva el throttling
+(`RATE_LIMIT_DISABLED=1`), sube `RATE_LIMIT_LIMIT` y apaga el persistido de
+access logs (`ACCESS_LOG_ENABLED=0`) para no contaminar la BD ni provocar 429
+cruzados entre suites. El test de 429 de `foundation` levanta su propia app con
+límite bajo, así que la cobertura del 429 se mantiene.
 
 ---
 
@@ -146,9 +151,30 @@ E2E_USE_EXTERNAL_PG=1 npx jest --config ./test/jest-e2e.json e2e/tenancy-crud.e2
 E2E_USE_EXTERNAL_PG=1 npx jest --config ./test/jest-e2e.json --runInBand
 ```
 
-Estado global actual: **9 suites OK**; **7 suites (16 tests) fallan** por deuda
-preexistente de otras features. El detalle y la causa raíz de cada una está en
+Estado global actual: **17 suites OK / 97 tests** (verde). El histórico de
+causas raíz resueltas de otras features está en
 `specs/006-generic-repository-datatables/e2e-triage.md`.
+
+> **No** ejecutar la suite e2e en paralelo: este harness provisiona BD + migra
+> por suite y en paralelo satura el PostgreSQL. Usar siempre `--runInBand`.
+
+### 5.4 Variables de entorno para CI / entorno limpio
+
+`.env` y `.env.test` están **ignorados por git**; en un clon o CI hay que
+proveerlas (o exportarlas). Mínimo para correr la suite completa:
+
+```bash
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/uyuni"
+export CORS_ORIGINS="http://localhost:4200"
+export JWT_SECRET="ci-only-secret"
+export NODE_ENV="test"
+export RATE_LIMIT_DISABLED=1
+export RATE_LIMIT_LIMIT=10000
+export ACCESS_LOG_ENABLED=0
+```
+
+`DATABASE_URL` solo aporta host/credenciales: con `E2E_USE_EXTERNAL_PG=1` el
+harness crea una BD/rol aislados y no usa esa BD como destino de los tests.
 
 Limpieza manual si un run se aborta y deja BDs/roles:
 
@@ -224,9 +250,9 @@ PGPASSWORD=postgres psql -h localhost -U postgres -d uyuni_perf \
 |---|---|
 | `prisma migrate status` marca la 006 pendiente | Ejecutar `npx prisma migrate deploy` (o `migrate dev` en local). |
 | e2e se cuelga/timeout en `setupTestDb` | Un run abortado dejó BD/rol; correr la limpieza de §5.3 y reintentar. Evitar lanzar e2e en paralelo con otros procesos pesados de Prisma. |
-| 429 en tests | `.env.test` fija `RATE_LIMIT_LIMIT=5` (intencional). Los flujos con >5 hit a la misma ruta lo disparan. |
+| 429 en tests | Con `RATE_LIMIT_DISABLED=1` en `.env.test` no debería ocurrir. Si aparece, revisar que la `RATE_LIMIT_DISABLED` esté exportada en el proceso de jest. |
 | 401/403 en `/tenancy/tenant-users` | Requiere platform admin o RBAC (`tenancy:READ/CREATE`); `TenantGuard` exige membresía activa. |
-| Login devuelve `tenants: []` | Bajo RLS el listado de membresías sin contexto tenant es 0; es una limitación conocida (ver triage, feature 003). |
+| e2e cuelga/timeout con muchas suites | No correr en paralelo; usar `--runInBand` (una suite a la vez provisiona su BD). |
 | Seed falla por `DATABASE_URL` no definida | Usar `-r dotenv/config` o exportar `DATABASE_URL` en la línea de comandos. |
 
 ---

@@ -5,6 +5,9 @@
   "author": "Uyuni",
   "private": true,
   "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.0.0 <23"
+  },
   "scripts": {
     "build": "nest build && tsc-alias",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
